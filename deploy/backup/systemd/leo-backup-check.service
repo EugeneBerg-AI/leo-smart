@@ -1,0 +1,21 @@
+# Leo Smart — перевірка свіжості бекапу: якщо найновішому файлу в Drive > 36 год — тривога в Telegram.
+# Логи: journalctl -u leo-backup-check.service
+
+[Unit]
+Description=Leo Smart: check that a fresh backup exists (< 36 h)
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/leo-backup/tag.env
+ExecStart=/usr/bin/docker run --rm --name leo-backup-check \
+  --env-file /opt/leo-backup/.env \
+  -v /opt/leo-backup/rclone:/config/rclone \
+  --tmpfs /work:rw,size=16m,mode=0700 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  --memory 128m --cpus 0.5 --pids-limit 50 \
+  leo-backup:${BACKUP_TAG} check
+TimeoutStartSec=5min
+Nice=10

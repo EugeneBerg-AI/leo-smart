@@ -1,0 +1,27 @@
+# Leo Smart — нічний бекап бази Supabase (pg_dump → age → Google Drive).
+# Встановлено в /etc/systemd/system/leo-backup.service; копія в репо: deploy/backup/systemd/.
+# Запускається таймером leo-backup.timer. Вручну: systemctl start leo-backup.service
+# Логи: journalctl -u leo-backup.service
+
+[Unit]
+Description=Leo Smart: backup Supabase DB (pg_dump -> age -> Google Drive)
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# BACKUP_TAG=<git-sha образу leo-backup>
+EnvironmentFile=/opt/leo-backup/tag.env
+ExecStart=/usr/bin/docker run --rm --name leo-backup \
+  --env-file /opt/leo-backup/.env \
+  -v /opt/leo-backup/age-recipient.txt:/etc/leo-backup/age-recipient.txt:ro \
+  -v /opt/leo-backup/rclone:/config/rclone \
+  --tmpfs /work:rw,size=256m,mode=0700 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  --memory 384m --cpus 1 --pids-limit 100 \
+  leo-backup:${BACKUP_TAG} backup
+TimeoutStartSec=30min
+# Нижчий пріоритет, щоб не заважати n8n
+Nice=10
+IOSchedulingClass=idle

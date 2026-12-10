@@ -1,0 +1,13 @@
+# Щодня о 03:00 за Варшавою (незалежно від часового поясу системи).
+# Persistent=true: якщо VPS був вимкнений о 03:00 — бекап запуститься одразу після старту.
+
+[Unit]
+Description=Leo Smart: nightly DB backup at 03:00 Europe/Warsaw
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Europe/Warsaw
+Persistent=true
+Unit=leo-backup.service
+
+[Install]
+WantedBy=timers.target

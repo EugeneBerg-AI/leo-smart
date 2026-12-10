@@ -1,0 +1,12 @@
+# Кожні 6 годин (за Варшавою): 03:30, 09:30, 15:30, 21:30.
+
+[Unit]
+Description=Leo Smart: backup freshness check every 6 h
+
+[Timer]
+OnCalendar=*-*-* 03,09,15,21:30:00 Europe/Warsaw
+Persistent=true
+Unit=leo-backup-check.service
+
+[Install]
+WantedBy=timers.target
