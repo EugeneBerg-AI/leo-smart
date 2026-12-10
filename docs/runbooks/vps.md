@@ -1,0 +1,72 @@
+# VPS n8n-vps-01: доступ, аудит, відкат SSH
+
+Оновлено: 10.12.2026 (сесія R0.3). Секретів тут немає: паролі й ключі лише в менеджері паролів і на Mac.
+
+## Доступ
+
+- Вхід: `ssh leo-vps` (запис у `~/.ssh/config` на Mac → `root@80.211.213.92:22`).
+- Ключ: `~/.ssh/leo_vps_ed25519` (ed25519, з паролем; пароль у Keychain macOS і менеджері паролів). Коментар у `authorized_keys`: `leo-vps-macbook`. Відбиток: `SHA256:mdwm…xBHo`.
+- **Вхід за паролем через SSH вимкнено** (10.12.2026). root — лише за ключем (`PermitRootLogin prohibit-password`).
+- Аварійний доступ без ключа: веб-консоль Aruba (`admin.dc1.computing.cloud.it` → сервер → Console), вхід root за паролем (пароль — у менеджері паролів).
+- Новий пристрій → окремий ключ, додати рядок у `/root/.ssh/authorized_keys`.
+
+## Налаштування SSH
+
+- Файл: `/etc/ssh/sshd_config.d/00-leo-hardening.conf` (пріоритет над основним `sshd_config`, бо `Include` стоїть у рядку 11 на початку):
+  ```
+  PasswordAuthentication no
+  KbdInteractiveAuthentication no
+  PermitRootLogin prohibit-password
+  ```
+- Копія основного конфігу до змін: `/etc/ssh/sshd_config.bak-2026-12-10` (сам `sshd_config` не змінювався).
+- SSH в Ubuntu 24.04 запускається через `ssh.socket`; зміни застосовуються `sshd -t && systemctl reload ssh` (відкриті сесії не обриваються).
+
+### Відкат (повернути вхід за паролем)
+
+```bash
+rm /etc/ssh/sshd_config.d/00-leo-hardening.conf && sshd -t && systemctl reload ssh
+```
+
+Перевірка з Mac: `ssh -o PubkeyAuthentication=no leo-vps` → має запитати пароль.
+
+## Аудит 10.12.2026 (знімок)
+
+| Що | Значення |
+|---|---|
+| ОС | Ubuntu 24.04 LTS, ядро 6.8.0-151, x86_64 (KVM) |
+| Розташування | **Прага, CZ** (INTERNET CZ, a.s. — Aruba), ЄС. Часовий пояс системи `Europe/Rome` (той самий зсув, що Warsaw) |
+| CPU | 2 vCPU Intel Broadwell 2.0 GHz, load ~0.1 |
+| RAM | 3.8 GiB: зайнято 1.5, доступно 2.3; swap 511 MiB |
+| Диск | `/` 39 GB, вільно 28 GB; `/boot` 488 MB, зайнято 45 % |
+| Docker | 29.10.1; один compose-проєкт `/opt/n8n` (`docker-compose.yml` + `docker-compose.override.yml`) |
+| Контейнери | `n8n-n8n-1` (n8n `:latest`, ~600 MiB, порт лише `127.0.0.1:5678`), `n8n-postgres-1` (postgres:16, ~156 MiB), `n8n-gotenberg-1` (gotenberg:8, ~291 MiB, ліміт 1.17 GiB), `n8n-caddy-1` (caddy:2, ~15 MiB, **80/443**) |
+| Мережі Docker | `n8n_default` (bridge) |
+| Caddy | `/opt/n8n/caddy/Caddyfile`: сайт `n8n-automation-hub.duckdns.org` → `n8n:5678` + `/cf-media/*` (статичні файли з `/opt/n8n/media`, «Кузня»). Томи `n8n_caddy_data` (сертифікати), `n8n_caddy_config` |
+| Голосовий агент | workflow усередині n8n (окремого сервісу немає) |
+| Відкриті порти назовні | 22, 80, 443 |
+| Firewall | ufw активний: deny incoming, allow 22/80/443 (v4 і v6) |
+| fail2ban | активний |
+| Невдалі SSH-входи | ~707 за 24 год (до вимкнення пароля) |
+| Затримка до Supabase (Frankfurt) | TCP ~25 мс, TLS ~90 мс, повний запит із нового з'єднання ~105 мс |
+| Оновлення | 168 доступних (3 security); **потрібне перезавантаження** (libc6, dbus, ядро 6.8.0-155) |
+
+## Висновок щодо ресурсів (для R0.4)
+
+Ресурсів вистачає для контейнера Next.js (`standalone`, ~150–300 MiB) поруч із n8n за умов:
+
+1. **Не збирати** застосунок на VPS (ризик OOM для n8n) — збірка на Mac / GitHub Actions.
+2. Образ — `--platform linux/amd64` (Mac M1 = arm64, VPS = x86_64).
+3. `mem_limit` для контейнера Next.js (~512m).
+4. Swap збільшити до ~2 GiB (зміна на VPS — з «так»).
+5. Окремий Caddy не ставити (порти 80/443 зайняті) — додати блоки `leoluxe.pl` / `app.leoluxe.pl` у наявний Caddyfile або винести Caddy в спільний compose; порядок: `.bak` → `caddy validate` → `caddy reload` (без перезапуску контейнера).
+
+## Ризики
+
+| # | Ризик | Що робити |
+|---|---|---|
+| 1 | Один VPS для n8n і застосунку | Бекапи (R0.5), health check, тривога в Telegram |
+| 2 | Спільний Caddyfile з n8n | `.bak` → validate → reload |
+| 3 | `n8n:latest` | Закріпити версію (окремо, з «так») |
+| 4 | Ядро/libc не оновлені, потрібен reboot | Вікно обслуговування вночі, n8n простоює ~1–2 хв |
+| 5 | Мало RAM у піку (gotenberg до 1.17 GiB) | mem_limit + swap |
+| 6 | arm64 vs amd64 | `--platform linux/amd64` |
