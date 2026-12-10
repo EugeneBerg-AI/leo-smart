@@ -1,0 +1,23 @@
+# Що НЕ потрапляє в контекст збірки Docker (менше, швидше, без секретів)
+
+# Секрети й локальні змінні — ніколи в образ
+.env*
+
+# Залежності й результати збірки — образ ставить і збирає їх сам
+node_modules
+.next
+out
+*.tsbuildinfo
+
+# Git, документи, інструменти, які застосунку не потрібні
+.git
+.gitignore
+.claude
+docs
+supabase
+deploy
+*.md
+Dockerfile
+.dockerignore
+.DS_Store
+npm-debug.log*

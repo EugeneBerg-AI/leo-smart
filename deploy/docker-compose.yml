@@ -1,0 +1,46 @@
+# Leo Smart — запуск застосунку на VPS n8n-vps-01.
+#
+# На сервері лежить у /opt/leo-smart/docker-compose.yml, поруч — /opt/leo-smart/.env (chmod 600, не в Git).
+# Окремий compose-проєкт від n8n: `docker compose up -d` тут НЕ чіпає n8n, postgres, caddy.
+#
+# Мережа: приєднуємося до наявної мережі n8n (`n8n_default`), щоб Caddy з compose n8n
+# міг звертатися до застосунку на ім'я `leo-smart-app:3000`.
+# Відомий компроміс (відкрите питання): у цій мережі застосунок «бачить» postgres n8n.
+# Окрема мережа `edge` — разом із винесенням Caddy в окремий compose (нічне вікно з reboot).
+
+name: leo-smart
+
+services:
+  app:
+    # Образ збирається на Mac і доставляється на VPS (deploy/build.sh, deploy/ship.sh).
+    # APP_TAG (git-хеш коміту) — у /opt/leo-smart/.env
+    image: leo-smart:${APP_TAG:?APP_TAG не задано в .env}
+    container_name: leo-smart-app
+    restart: unless-stopped
+    # Секрети й налаштування — лише з файлу на сервері
+    env_file: .env
+    # Портів назовні НЕ відкриваємо: доступ лише через Caddy в мережі n8n_default
+    expose:
+      - "3000"
+    # Обмеження, щоб застосунок ніколи не «з'їв» пам'ять n8n
+    mem_limit: 512m
+    memswap_limit: 768m
+    cpus: 1.0
+    pids_limit: 200
+    # Безпека: без підвищення прав і без зайвих можливостей ядра
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Логи не розростаються на диску: максимум 3 файли по 10 MB
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - n8n_default
+
+networks:
+  n8n_default:
+    external: true
