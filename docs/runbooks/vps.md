@@ -1,6 +1,6 @@
 # VPS n8n-vps-01: доступ, аудит, відкат SSH
 
-Оновлено: 10.12.2026 (сесія R0.3). Секретів тут немає: паролі й ключі лише в менеджері паролів і на Mac.
+Оновлено: 10.12.2026 (сесії R0.3, R0.4). Секретів тут немає: паролі й ключі лише в менеджері паролів і на Mac.
 
 ## Доступ
 
@@ -36,12 +36,12 @@ rm /etc/ssh/sshd_config.d/00-leo-hardening.conf && sshd -t && systemctl reload s
 | ОС | Ubuntu 24.04 LTS, ядро 6.8.0-151, x86_64 (KVM) |
 | Розташування | **Прага, CZ** (INTERNET CZ, a.s. — Aruba), ЄС. Часовий пояс системи `Europe/Rome` (той самий зсув, що Warsaw) |
 | CPU | 2 vCPU Intel Broadwell 2.0 GHz, load ~0.1 |
-| RAM | 3.8 GiB: зайнято 1.5, доступно 2.3; swap 511 MiB |
+| RAM | 3.8 GiB: зайнято 1.5, доступно 2.3; swap 511 MiB → **2 GiB з R0.4** (`vm.swappiness = 1`) |
 | Диск | `/` 39 GB, вільно 28 GB; `/boot` 488 MB, зайнято 45 % |
-| Docker | 29.10.1; один compose-проєкт `/opt/n8n` (`docker-compose.yml` + `docker-compose.override.yml`) |
+| Docker | 29.10.1; compose-проєкти `/opt/n8n` (`docker-compose.yml` + `docker-compose.override.yml`) і з R0.4 — `/opt/leo-smart` (застосунок, див. `deploy.md`) |
 | Контейнери | `n8n-n8n-1` (n8n `:latest`, ~600 MiB, порт лише `127.0.0.1:5678`), `n8n-postgres-1` (postgres:16, ~156 MiB), `n8n-gotenberg-1` (gotenberg:8, ~291 MiB, ліміт 1.17 GiB), `n8n-caddy-1` (caddy:2, ~15 MiB, **80/443**) |
 | Мережі Docker | `n8n_default` (bridge) |
-| Caddy | `/opt/n8n/caddy/Caddyfile`: сайт `n8n-automation-hub.duckdns.org` → `n8n:5678` + `/cf-media/*` (статичні файли з `/opt/n8n/media`, «Кузня»). Томи `n8n_caddy_data` (сертифікати), `n8n_caddy_config` |
+| Caddy | `/opt/n8n/caddy/Caddyfile`: сайт `n8n-automation-hub.duckdns.org` → `n8n:5678` + `/cf-media/*` (статичні файли з `/opt/n8n/media`, «Кузня»); з R0.4 — ще `leoluxe.pl`, `app.leoluxe.pl` → `leo-smart-app:3000`, `www` → 301 (копія в репо: `deploy/caddy/Caddyfile`). Томи `n8n_caddy_data` (сертифікати), `n8n_caddy_config` |
 | Голосовий агент | workflow усередині n8n (окремого сервісу немає) |
 | Відкриті порти назовні | 22, 80, 443 |
 | Firewall | ufw активний: deny incoming, allow 22/80/443 (v4 і v6) |
@@ -70,3 +70,18 @@ rm /etc/ssh/sshd_config.d/00-leo-hardening.conf && sshd -t && systemctl reload s
 | 4 | Ядро/libc не оновлені, потрібен reboot | Вікно обслуговування вночі, n8n простоює ~1–2 хв |
 | 5 | Мало RAM у піку (gotenberg до 1.17 GiB) | mem_limit + swap |
 | 6 | arm64 vs amd64 | `--platform linux/amd64` |
+
+## Swap (R0.4)
+
+Файл `/swap`, 2 GiB (було 512 MiB), запис у `/etc/fstab` не змінювався (`/swap none swap sw 0 0`); копія `fstab.bak-2026-12-10`. `vm.swappiness = 1` (налаштування Aruba) — swap лише в крайньому разі.
+
+Відкат до 512 MiB: `swapoff /swap && fallocate -l 512M /swap && mkswap /swap && swapon /swap` (якщо `fallocate` не зменшить файл — спершу `rm /swap`).
+
+## Копії конфігів на сервері
+
+| Файл | Створено | Навіщо |
+|---|---|---|
+| `/etc/ssh/sshd_config.bak-2026-12-10` | R0.3 | до hardening SSH |
+| `/etc/fstab.bak-2026-12-10` | R0.4 | до зміни swap |
+| `/opt/n8n/caddy/Caddyfile.bak-2026-12-10` | R0.4 | Caddyfile лише з n8n (до доменів Leo Smart) |
+
