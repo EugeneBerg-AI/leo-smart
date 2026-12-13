@@ -1,6 +1,6 @@
 # VPS n8n-vps-01: доступ, аудит, відкат SSH
 
-Оновлено: 10.12.2026 (сесії R0.3, R0.4). Секретів тут немає: паролі й ключі лише в менеджері паролів і на Mac.
+Оновлено: 13.12.2026 (сесії R0.3, R0.4, R0.5). Секретів тут немає: паролі й ключі лише в менеджері паролів і на Mac.
 
 ## Доступ
 
@@ -64,7 +64,7 @@ rm /etc/ssh/sshd_config.d/00-leo-hardening.conf && sshd -t && systemctl reload s
 
 | # | Ризик | Що робити |
 |---|---|---|
-| 1 | Один VPS для n8n і застосунку | Бекапи (R0.5), health check, тривога в Telegram |
+| 1 | Один VPS для n8n і застосунку | ✅ Нічний бекап у Google Drive + Telegram + healthchecks.io (R0.5) |
 | 2 | Спільний Caddyfile з n8n | `.bak` → validate → reload |
 | 3 | `n8n:latest` | Закріпити версію (окремо, з «так») |
 | 4 | Ядро/libc не оновлені, потрібен reboot | Вікно обслуговування вночі, n8n простоює ~1–2 хв |
@@ -77,6 +77,14 @@ rm /etc/ssh/sshd_config.d/00-leo-hardening.conf && sshd -t && systemctl reload s
 
 Відкат до 512 MiB: `swapoff /swap && fallocate -l 512M /swap && mkswap /swap && swapon /swap` (якщо `fallocate` не зменшить файл — спершу `rm /swap`).
 
+## Бекап бази (R0.5)
+
+Деталі — `backup.md`. На VPS:
+- `/opt/leo-backup/` (700, root): `.env` (600 — Telegram, `PG*` ролі `leo_backup`, `HC_PING_URL`), `tag.env`, `age-recipient.txt` (лише **публічний** ключ), `rclone/rclone.conf` (600, Google Drive `drive.file`).
+- Юніти `/etc/systemd/system/leo-backup.{service,timer}` (03:00 Europe/Warsaw) і `leo-backup-check.{service,timer}` (кожні 6 год). Образ `leo-backup:<sha>` запускається `docker run --rm` (read-only, cap_drop ALL, 384 MB, Nice 10) і одразу видаляється; постійно нічого не працює.
+- Образи `postgres:17-alpine` (перевірки входу) і `leo-backup:<sha>` (~170 MB).
+- До бази — лише через Session pooler (IPv4), бо в VPS немає IPv6-маршруту.
+
 ## Копії конфігів на сервері
 
 | Файл | Створено | Навіщо |
@@ -84,4 +92,5 @@ rm /etc/ssh/sshd_config.d/00-leo-hardening.conf && sshd -t && systemctl reload s
 | `/etc/ssh/sshd_config.bak-2026-12-10` | R0.3 | до hardening SSH |
 | `/etc/fstab.bak-2026-12-10` | R0.4 | до зміни swap |
 | `/opt/n8n/caddy/Caddyfile.bak-2026-12-10` | R0.4 | Caddyfile лише з n8n (до доменів Leo Smart) |
+| `/opt/leo-backup/.env.bak-2026-12-10-1133`, `.env.bak-2026-12-13-…` | R0.5 | `.env` бекапу до додавання `PG*` і `HC_PING_URL` (містять секрети, 600) |
 
