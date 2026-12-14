@@ -3,8 +3,39 @@
     "title": "Leo Smart",
     "description": "Asystent studia Leo Luxe"
   },
-  "HomePage": {
-    "subtitle": "Aplikacja jest w przygotowaniu.",
-    "language": "Język"
+  "Login": {
+    "title": "Logowanie",
+    "email": "E-mail",
+    "password": "Hasło",
+    "submit": "Zaloguj się",
+    "submitting": "Logowanie…",
+    "errors": {
+      "invalid": "Nieprawidłowy e-mail lub hasło.",
+      "rate_limit": "Zbyt wiele prób. Odczekaj kilka minut.",
+      "unknown": "Nie udało się zalogować. Spróbuj ponownie."
+    }
+  },
+  "NoAccess": {
+    "title": "Brak dostępu",
+    "text": "To konto nie ma dostępu do aplikacji. Skontaktuj się z Eugeniuszem.",
+    "signOut": "Wyloguj się"
+  },
+  "Today": {
+    "hello": "Dzień dobry, {name}",
+    "signOut": "Wyloguj się",
+    "emptyTitle": "Na dziś brak wizyt"
+  },
+  "Nav": {
+    "label": "Sekcje",
+    "today": "Dziś",
+    "clients": "Klientki",
+    "calendar": "Kalendarz"
+  },
+  "Clients": {
+    "title": "Klientki",
+    "emptyTitle": "Nie ma jeszcze klientek"
+  },
+  "Calendar": {
+    "emptyTitle": "Brak wizyt"
   }
 }

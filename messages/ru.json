@@ -3,8 +3,39 @@
     "title": "Leo Smart",
     "description": "Ассистент студии Leo Luxe"
   },
-  "HomePage": {
-    "subtitle": "Приложение в разработке.",
-    "language": "Язык"
+  "Login": {
+    "title": "Вход",
+    "email": "Email",
+    "password": "Пароль",
+    "submit": "Войти",
+    "submitting": "Входим…",
+    "errors": {
+      "invalid": "Неверный email или пароль.",
+      "rate_limit": "Слишком много попыток. Подождите несколько минут.",
+      "unknown": "Не удалось войти. Попробуйте ещё раз."
+    }
+  },
+  "NoAccess": {
+    "title": "Нет доступа",
+    "text": "У этой учётной записи нет доступа к приложению. Обратитесь к Евгению.",
+    "signOut": "Выйти"
+  },
+  "Today": {
+    "hello": "Здравствуйте, {name}",
+    "signOut": "Выйти",
+    "emptyTitle": "На сегодня записей нет"
+  },
+  "Nav": {
+    "label": "Разделы",
+    "today": "Сегодня",
+    "clients": "Клиентки",
+    "calendar": "Календарь"
+  },
+  "Clients": {
+    "title": "Клиентки",
+    "emptyTitle": "Клиенток пока нет"
+  },
+  "Calendar": {
+    "emptyTitle": "Записей нет"
   }
 }

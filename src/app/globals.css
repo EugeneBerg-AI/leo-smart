@@ -1,20 +1,32 @@
 @import "tailwindcss";
 
-/* Тимчасові базові кольори. Палітра й шрифти — з макета в R1. */
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Палітра й шрифт — з клікабельного макета (еталон дизайну).
+ * Назви — за роллю кольору, щоб у компонентах писати bg-canvas, text-muted, bg-accent тощо.
+ */
+@theme {
+  --color-canvas: #f7f3ef; /* фон екранів */
+  --color-ink: #1e1a17; /* основний текст, темні картки й кнопки */
+  --color-ink-soft: #d9d0c8; /* другорядний текст на темному */
+  --color-muted: #5f5750; /* другорядний текст */
+  --color-accent: #8a4f3a; /* акцент: активна вкладка, головні дії */
+  --color-accent-soft: #f5e8e2; /* фон акцентних позначок («Нова») */
+  --color-line: #e6dfd8; /* рамки й розділювачі */
+  --color-chip: #efe7e0; /* нейтральні позначки, розділювачі в списках */
+  --color-info: #2b5797; /* позначка «Підтверджено» */
+  --color-info-soft: #e7edf7;
+
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
-    sans-serif;
+  font-family: var(--font-sans);
+  /* Без «підсвічування» дотиків на iOS */
+  -webkit-tap-highlight-color: transparent;
 }
