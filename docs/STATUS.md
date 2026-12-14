@@ -1,6 +1,6 @@
 # Leo Smart — поточний стан
 
-Оновлено: 14.12.2026 (після сесії R1.0) · Поточний реліз: **R1 — R1.0 ✅, далі R1.1** · Діюча специфікація: v1.3.1
+Оновлено: 14.12.2026 (після сесії R1.1) · Поточний реліз: **R1 — R1.0 ✅, R1.1 ✅ (крім входу Ірини з її iPhone), далі R1.2** · Діюча специфікація: v1.3.1
 
 ## Що вже готово
 
@@ -11,11 +11,13 @@
 | Git на Mac | ✅ user.name `EugeneBerg`, email — noreply-адреса GitHub, `init.defaultBranch main`. SSH-ключ `~/.ssh/id_ed25519` (з паролем, пароль у Keychain), доданий у GitHub; `~/.ssh/config` для github.com |
 | Локальний проєкт | ✅ Next.js 16.5.1 (App Router, TS strict, Tailwind 4, ESLint, `src/`), next-intl 4.17.1 (pl / uk / ru, основна `pl`), заглушка головної, `@supabase/supabase-js` 2.120, `GET /api/health` з перевіркою бази (200 ok / 503 degraded). `npm run dev` → http://localhost:3000 |
 | Supabase | ✅ організація `EugeneBerg` (план Free), проєкт `leo-smart`, ref `bazfhgibfhgkjqpdquaw`, регіон **Central EU (Frankfurt) / eu-central-1** (перевірено). Перший проєкт був у Ireland — видалено, створено заново 10.12. Налаштування: GitHub-інтеграція вимкнена, Data API ✅, авто-GRANT нових таблиць ☐, авто-RLS ✅. Ключі — нові publishable / secret (legacy anon/service_role не використовуємо). Значення — у `.env.local` (chmod 600) і менеджері паролів |
-| Supabase CLI | ✅ 3.5.0 як devDependency (`npx supabase …`), нативний arm64. `login` (токен у Keychain), `init` (`supabase/config.jsonc`), `link` до `leo-smart`. Міграції застосовані (`db push --remote`): `20261210012409_health_check`, `20261210103158_backup_role` (R0.5), `20261214193630_r1_schema` (R1.0, 8 таблиць). PostgreSQL сервера — **17.12** |
+| Supabase CLI | ✅ 3.5.0 як devDependency (`npx supabase …`), нативний arm64. `login` (токен у Keychain), `init` (`supabase/config.jsonc`), `link` до `leo-smart`. Міграції застосовані (`db push --remote`): `20261210012409_health_check`, `20261210103158_backup_role` (R0.5), `20261214193630_r1_schema` (R1.0, 8 таблиць), `20261214195709_services_code` (R1.1). PostgreSQL сервера — **17.12** |
+| Supabase Auth (R1.1) | ✅ Вхід email + пароль. **Реєстрацію вимкнено** (перевірено: `signup_disabled`). Користувачі: Ірина (`profiles.role = owner`) і Євген (`admin`); паролі — лише Bitwarden. `backup-test@example.invalid` — без профілю (доступу до даних немає), лишається для тестів відновлення |
+| Довідник `services` (R1.1) | ✅ 14 послуг Leo Luxe з таблиці голосового агента (коди як в агенті: `brows_primary` …), `supabase/seed/services.sql`, ідемпотентно |
 | Google Drive | ✅ папка `LeoSmart-backups` **створена rclone** (`daily/ weekly/ monthly/`); ручна однойменна порожня — можна видалити. Доступ rclone — власний OAuth-клієнт `rclone-vps` (Google Cloud, проєкт `leo-smart-backup`, **In production**, scope `drive.file`) |
 | MacBook (macOS 26, Apple M1 arm64) | ✅ Node.js v24.20.0, npm 11.19.0, Git 2.43.0, Docker 29.7.2, Homebrew 6.0.22, VS Code, Claude Code 2.1.341 |
 | VPS | ✅ Aruba Cloud `n8n-vps-01`, **Прага (CZ)**, Ubuntu 24.04, 2 vCPU / 3.8 GiB / 39 GB. Працює compose `/opt/n8n`: n8n (голосовий агент — workflow у n8n), postgres, gotenberg, **caddy (80/443)**. Вхід `ssh leo-vps` **лише за ключем** `~/.ssh/leo_vps_ed25519` (пароль ключа в Keychain); вхід за паролем вимкнено 10.12. Swap 2 GiB (R0.4). Деталі, аудит, відкат — `docs/runbooks/vps.md` |
-| Деплой | ✅ **https://leoluxe.pl** і **https://app.leoluxe.pl** (Let's Encrypt), `www` → 301 на `leoluxe.pl`. Контейнер `leo-smart-app` (образ `leo-smart:8ce8582` (R0.5: + `public/backup-tool/privacy.html`), ~43 MiB RAM, ліміт 512m) у compose `/opt/leo-smart`, мережа `n8n_default`; блоки в наявному Caddyfile n8n (варіант A). `https://app.leoluxe.pl/api/health` → 200 `database: ok`. n8n і `/cf-media` працюють як раніше. Процедура й відкат — `docs/runbooks/deploy.md` |
+| Деплой | ✅ **https://leoluxe.pl** і **https://app.leoluxe.pl** (Let's Encrypt), `www` → 301 на `leoluxe.pl`. Контейнер `leo-smart-app` (образ **`leo-smart:df0cbc2`** (R1.1: вхід + PWA); відкат — `8ce8582`; ліміт 512m) у compose `/opt/leo-smart`, мережа `n8n_default`; блоки в наявному Caddyfile n8n (варіант A). `https://app.leoluxe.pl/api/health` → 200 `database: ok`. n8n і `/cf-media` працюють як раніше. Процедура й відкат — `docs/runbooks/deploy.md` |
 | Бекап (R0.5) | ✅ Щодня **03:00 Europe/Warsaw**: systemd timer → `leo-backup:a342fa0` (pg_dump 17 роллю `leo_backup` → age → rclone → Google Drive), ротація 7/4/6, Telegram «✅/❌», healthchecks.io (36 год), перевірка свіжості кожні 6 год. **Перший тест відновлення 13.12 — 39 с**, `auth.users`/`identities` відновлюються. Деталі — `docs/runbooks/backup.md`, `restore.md` |
 | Telegram-бот | ✅ бот Leo Smart (створив Євген); токен і chat_id Євгена — `/opt/leo-backup/.env` + Bitwarden. Ірина ще не натискала Start (потрібно в R1) |
 | Менеджер паролів | ✅ **Bitwarden**: age-ключ (+ пароль до `backup-identity.age`), Google OAuth rclone, healthchecks ping URL, Telegram токен, зашифровані `.env` VPS. Офлайн-копія age-ключа — папір |
@@ -103,12 +105,28 @@
 - Docker Desktop на Mac за замовчуванням вимкнений — `open -a Docker`.
 - Supabase CLI 3.6.0 доступний (у нас 3.5.0) — оновити окремо, не терміново.
 
+## Технічні нотатки (R1.1)
+
+- **Вхід:** email + пароль (`signInWithPassword` у Server Action `src/lib/auth-actions.ts`). OTP/magic link відкладено: вбудована пошта Supabase — 2 листи/год і лише адреси команди, потрібен свій SMTP. На Free сесія безстрокова (time-box / inactivity — лише Pro).
+- **Три рубежі доступу:** (1) `src/proxy.ts` — `refreshSession()` (`src/lib/supabase/proxy.ts`, `getClaims()`), без входу — редирект на `/<мова>/login`; публічні шляхи — масив `PUBLIC_PATHS`; (2) `getStaff()` у `src/lib/auth.ts` — `getClaims()` + рядок у `profiles`, без профілю → `/no-access`; (3) RLS.
+- **Proxy + next-intl:** спершу Supabase (нові cookies пишуться в `request.cookies`, щоб їх бачили сторінки цього ж запиту), потім `intlMiddleware(request)`, і `applyTo()` копіює cookies та заголовки no-cache у будь-яку відповідь (redirect/next-intl). Адреса без мови — спершу next-intl додає мову.
+- **Клієнти Supabase:** `server.ts` (користувач, RLS) — новий на кожен запит; `admin.ts` (secret key, обходить RLS) — лише сервер. Браузерного клієнта поки немає (не потрібен).
+- **Next 16 Cache Components + Instant Navigation:** читання cookies/часу — лише в компонентах усередині `<Suspense>`, **близько до місця читання** (на рівні сторінки, не лише в макеті); у `getStaff()` спершу `await connection()` (інакше Supabase читає `Date.now()` під час пререндеру). `loading.tsx` для цього не достатньо. Група `(app)` — захищені екрани, `login` і `no-access` — поза нею.
+- **Dev-лог Next 16 друкує аргументи Server Action** (prevState) — у стан форм не класти персональні дані (email тримаємо в `useState` форми).
+- Новий каталог маршруту під час `next dev` може дати 404 — перезапустити dev-сервер.
+- **Типи бази:** `npx supabase gen types typescript --remote --schema public > src/lib/supabase/database.types.ts` — після кожної міграції.
+- **Стилі:** токени макета в `src/app/globals.css` (`bg-canvas`, `text-ink`, `text-muted`, `text-accent`, `bg-accent-soft`, `border-line`, `bg-chip`, `text-info`…), шрифт Manrope через `next/font` (самохостинг). Компоненти: `src/components/bottom-nav.tsx`, `screen-header.tsx` (`ScreenHeader`, `EmptyCard`, `capitalize`). Відступи iPhone — `env(safe-area-inset-*)`.
+- **PWA:** `src/app/manifest.ts` → `/manifest.webmanifest`; іконки `public/icons/`; Next 16 пише `mobile-web-app-capable` (не `apple-…`) — iOS 26 відкриває standalone (перевірено на iPhone Євгена).
+- **`services.code`** — `^[a-z][a-z0-9_]{1,59}$`, unique, не змінюється. Seed: `npx supabase db query --remote --yes -f supabase/seed/services.sql` (оновлює за кодом, `active` не чіпає).
+- `INSERT … SELECT … UNION ALL` з текстовими літералами для enum-колонки — потрібне явне `::public.app_role`.
+- `/favicon.ico` → 404 (Chrome за звичкою; іконка задана `<link>`), нешкідливо.
+
 ## Релізи
 
 | № | Реліз | Статус |
 |---|---|---|
 | R0 | Підготовка | ✅ 14.12 (R0.1–R0.6; верифікація Meta — крок Ірини, не блокує R1–R3) |
-| R1 | CRM Lite + форма + Telegram-посилання | ⏳ R1.0 ✅ (план + схема), далі R1.1 |
+| R1 | CRM Lite + форма + Telegram-посилання | ⏳ R1.0 ✅ (план + схема), R1.1 ✅ (вхід + PWA), далі R1.2 |
 | R2 | «Написати сьогодні» | — |
 | R3 | AI-чат + мінімальний лендинг | — |
 | R4 | Instagram і Messenger | — |
@@ -132,7 +150,7 @@
 | # | Сесія | Що робимо | DoD | Стан |
 |---|---|---|---|---|
 | R1.0 | План + схема | 8 таблиць, enum-и, RLS (owner/admin), явні GRANT, exclusion constraint, тригери історії | Міграція застосована; без входу таблиці не видно; два записи на той самий час база відхиляє | ✅ 14.12 |
-| R1.1 | Вхід + каркас PWA | `@supabase/ssr`, вхід Ірини й Євгена, `profiles`, захищений `app.leoluxe.pl`, manifest + іконки, навігація лише з екранами R1, стилі з макета, довідник `services` | Ірина входить з iPhone, PWA на головному екрані; без входу — лише сторінка входу; послуги внесено | — |
+| R1.1 | Вхід + каркас PWA | `@supabase/ssr`, вхід Ірини й Євгена, `profiles`, захищений `app.leoluxe.pl`, manifest + іконки, навігація лише з екранами R1, стилі з макета, довідник `services` | Ірина входить з iPhone, PWA на головному екрані; без входу — лише сторінка входу; послуги внесено | ✅ 14.12 (PWA перевірено на iPhone Євгена; **iPhone Ірини — відкрите питання 28**) |
 | R1.2 | Клієнтки й звернення | Список (пошук, фільтр статус/джерело), картка, створення/редагування клієнтки, каналів, звернення; канал/мова/причина втрати — кнопками; попередження про дублікат | Ірина за 3–5 дотиків додає клієнтку й звернення і знаходить їх пошуком | — |
 | R1.3 | Записи й календар | День/тиждень; створити, перенести, скасувати, не прийшла, завершено — RPC з зрозумілою помилкою перетину; історія змін | Запис за 3–5 дотиків; перетин відхиляє база; історія «було → стало» | — |
 | R1.4 | «Сьогодні» | Записи на сьогодні, нові звернення й ті, що чекають Ірину, кнопки «+»; блок «позначте вчорашні візити» | Ірина бачить свій день; вчорашні візити без статусу підсвічені | — |
@@ -146,7 +164,7 @@
 ## Відкриті питання
 
 1. ~~Юридичні питання RODO (розд. 7.5)~~ — **закрито рішенням Євгена 14.12** (за порадою юриста): поки застосунком користується лише Ірина, достатньо політики конфіденційності + інформації про обробку + галочки у формі; фото брів (без обличчя) клієнтки надсилають самі. Документи готує Claude у R1.5. До теми не повертаємося до масштабування на інших майстрів/клієнтів.
-2. Звірити довідник Leo Luxe з прайсом.
+2. ~~Звірити довідник Leo Luxe з прайсом~~ — довідник внесено з таблиці послуг голосового агента (R1.1). Якщо Ірина змінить ціни — оновити `supabase/seed/services.sql` і запустити знову.
 3. Leo Smart чи Smart Leo — разом із логотипом.
 4. Документи бази знань по послугах — до R3.
 5. 4–6 фото загоєних результатів / до-після.
@@ -165,23 +183,27 @@
 18. **Щомісячний тест відновлення** — наступний ~13.01.2027 (`restore.md`, розділ A); нагадування поставити в календар.
 19. **Аварійне відновлення в новий проєкт Supabase** (`restore.md`, розділ B) ще не тестувалось — зробити один раз до запуску R1 з реальними даними.
 20. Ручна порожня папка `LeoSmart-backups` у Drive — видалити (rclone створив свою).
-21. Тестовий користувач `backup-test@example.invalid` — лишити чи видалити (вирішити в R1.1; профілю в `profiles` не має → доступу до даних не має).
+21. ~~Тестовий користувач `backup-test@example.invalid`~~ — лишаємо (R1.1): без профілю, для тестів відновлення.
 22. Чистка старих образів `leo-smart` на VPS (`b81f547` лишити як відкат до наступного деплою).
 23. **Верифікація Meta — крок Ірини:** увійти у свій Facebook → ProMarketing → Центр безопасности → «Начать подтверждение» → запис «LEO LUXE IRYNA PROTKINA» → «Подтверждение личности» → паспорт. Потім перевірити статус «На рассмотрении». Крайній строк — до початку R4 (бажано в найближчі тижні).
 24. Телефон компанії в портфоліо — Євгена (рішення Євгена 13.12). Якщо Meta відмовить через телефон — повернути номер Ірини й подати знову. Коли Ірина купить робочий номер — ставити на сторінку FB/Instagram; портфоліо не чіпати без потреби.
 25. Двофакторна автентифікація в портфоліо ProMarketing («Никто» → для адмінів) — рішення Євгена.
 26. Creative Forge лежить у ProMarketing (після верифікації — формально під JDG Ірини); винести в окреме портфоліо — за потреби.
 27. Застосунок Meta for Developers і вибір use cases (Messenger + Instagram, Unified Login) — на початку R4; App Review — після робочого бота й політики конфіденційності (розд. 7.5).
+28. **Ірина: встановити PWA і увійти зі свого iPhone** (останній пункт DoD R1.1). Safari → `app.leoluxe.pl` → Поділитися → «На початковий екран» → відкрити з іконки → email + пароль (Євген передає) → «Зберегти пароль». Перевірити: повноекранно, «Вітаю, Ірина», після закриття — без повторного входу.
+29. `leoluxe.pl` зараз теж показує сторінку входу (один застосунок на обидва домени). Розділення «`leoluxe.pl` — форма, `app.` — застосунок» — у R1.5.
+30. Іконка застосунку — тимчасова монограма «L» (`scripts/generate-icons.mjs`); замінити, коли буде логотип (питання 3).
+31. Supabase CLI 3.5.0 → 3.6.0 (не терміново).
 
 ## Стартовий промпт наступної сесії
 
 ```
-Сесія R1.1 проєкту Leo Smart (вхід + каркас PWA).
-Прочитай CLAUDE.md, docs/STATUS.md (план R1, технічні нотатки R1.0), розділ 10 docs/spec/02-changes-v1.3.1.md і 5.5 docs/spec/00-spec-v1.2.md. Макет (еталон дизайну): https://claude.ai/artifact/CNY59wUaCBVEuvLhd1P4U8
-Факти з R1.0: схема R1 застосована (міграція 20261214193630_r1_schema): 8 таблиць, RLS через private.is_staff() (= рядок у profiles), явні GRANT, anon — нічого; перетин записів — exclusion constraint; історія записів — тригер. Таблиці порожні. Юридичні питання 7.5 закрито рішенням Євгена (політика + галочка — у R1.5).
-Мета сесії (DoD): Ірина входить з iPhone і встановлює PWA на головний екран; без входу на app.leoluxe.pl — лише сторінка входу; навігація лише з екранами R1 (Сьогодні, Клієнтки, Календар; без «Голос», «Написати сьогодні», «Цифри»); стилі з макета; довідник services заповнено.
-Кроки: (1) вибрати спосіб входу (email+пароль чи одноразовий код — magic link в iOS PWA відкривається в Safari, а не в застосунку) — перевір документацію Supabase Auth і поясни варіанти; (2) @supabase/ssr + proxy.ts (Next 16), захист маршрутів; (3) створити двох користувачів Auth і рядки profiles (owner — Ірина, admin — Євген) — паролі не в чаті; (4) manifest, іконки, повноекранний режим; (5) каркас навігації й стилі з макета; (6) services з прайсу Leo Luxe (якщо прайс недоступний — вигадані тестові послуги, справжні внесе Євген); (7) деплой і перевірка на iPhone.
-Не робити в R1: AI, голос, Meta, синхронізацію календаря, лендинг, автоматичні повідомлення.
+Сесія R1.2 проєкту Leo Smart (клієнтки й звернення).
+Прочитай CLAUDE.md, docs/STATUS.md (план R1, технічні нотатки R1.0 і R1.1), розділи 3.2–3.5 і 10 docs/spec/02-changes-v1.3.1.md, 5.5 docs/spec/00-spec-v1.2.md і міграцію supabase/migrations/20261214193630_r1_schema.sql (таблиці clients, client_channels, inquiries, enum-и). Макет (еталон дизайну): https://claude.ai/artifact/CNY59wUaCBVEuvLhd1P4U8 — екран «Картка клієнтки».
+Факти з R1.1: вхід email+пароль працює (Ірина — owner, Євген — admin), proxy + getStaff() + RLS; каркас PWA з вкладками Сьогодні / Клієнтки / Календар задеплоєно (leo-smart:df0cbc2); токени стилів у globals.css, компоненти ScreenHeader/EmptyCard; динамічні частини — у <Suspense> біля місця читання (Next 16 instant navigation); довідник services — 14 послуг з кодами. Таблиці clients/inquiries порожні.
+Мета сесії (DoD): Ірина за 3–5 дотиків додає клієнтку й звернення і знаходить їх пошуком.
+Кроки: (1) список клієнток: пошук (ім'я, телефон, посилання), фільтр за статусом звернення і джерелом; (2) створення/редагування клієнтки й каналів (телефон, Instagram, Facebook/Messenger) з нормалізацією телефону; (3) попередження про можливий дублікат (телефон/посилання, без автоматичного злиття); (4) звернення: створення, статус, наступна дія вручну; канал, мова, причина втрати — кнопками; (5) картка клієнтки за макетом (без follow-up, злиття, фото); (6) перевірка RLS і деплой. Записи будь-які тестові — лише вигадані дані.
+Не робити в R1: AI, голос, Meta, синхронізацію календаря, лендинг, автоматичні повідомлення; записи й календар — це R1.3.
 Працюємо по одному кроку: пояснення → команда/дія → я підтверджую → перевірка. Зміни на VPS, в акаунтах і `db push --remote` — лише після мого «так».
 В кінці — онови docs/STATUS.md, docs/JOURNAL.md і дай стартовий промпт наступної сесії.
 ```
