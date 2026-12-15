@@ -7,6 +7,8 @@ import { BackHeader } from "@/components/screen-header";
 import { BackLink } from "@/components/back-link";
 import { InquiryCard, type InquiryView } from "@/components/inquiry-card";
 import { NewInquiry } from "@/components/new-inquiry";
+import { AppointmentHistory } from "@/components/appointment-history";
+import { getClientHistory } from "@/lib/appointment-history";
 import { getStaff } from "@/lib/auth";
 import { initials } from "@/lib/inquiry";
 import { getServiceOptions } from "@/lib/services";
@@ -15,7 +17,8 @@ import { createClient } from "@/lib/supabase/server";
 // Картка клієнтки за макетом (екран «Картка клієнтки»):
 //   шапка (ініціали, ім'я, мова, звідки прийшла) → кнопки зв'язку → «Наступний крок»
 //   → звернення (статус, причина втрати, наступна дія) → нотатка.
-// Не в R1.2: «Історія» записів і візитів (R1.3), «Підготувати повідомлення» (R2), злиття й фото (R4).
+//   → «Історія» записів зі змінами «було → стало» (R1.3).
+// Не в R1: «Підготувати повідомлення» (R2), злиття й фото (R4).
 
 type Params = Promise<{ id: string; locale: string }>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,7 +40,7 @@ async function ClientCard({ params }: { params: Params }) {
 
   const locale = await getLocale();
   const supabase = await createClient();
-  const [{ data: client, error }, services] = await Promise.all([
+  const [{ data: client, error }, services, history] = await Promise.all([
     supabase
       .from("clients")
       .select(
@@ -50,6 +53,7 @@ async function ClientCard({ params }: { params: Params }) {
       .order("created_at", { referencedTable: "inquiries", ascending: false })
       .maybeSingle(),
     getServiceOptions(locale),
+    getClientHistory(id),
   ]);
   if (error) {
     console.error("client card query failed", error.code);
@@ -178,6 +182,14 @@ async function ClientCard({ params }: { params: Params }) {
           </div>
         )}
 
+        {/* Новий запис для цієї клієнтки (R1.3) */}
+        <Link
+          href={{ pathname: "/appointments/new", query: { client: client.id } }}
+          className="flex h-11 items-center justify-center rounded-xl bg-accent text-sm font-bold text-white"
+        >
+          + {t("newAppointment")}
+        </Link>
+
         {/* Звернення */}
         <h2 className="mt-1 text-[17px] font-extrabold">{t("inquiries")}</h2>
         {inquiries.length === 0 && <span className="text-sm text-muted">{t("noInquiries")}</span>}
@@ -185,6 +197,14 @@ async function ClientCard({ params }: { params: Params }) {
           <InquiryCard key={inquiry.id} inquiry={inquiry} />
         ))}
         <NewInquiry clientId={client.id} services={services} />
+
+        {/* Історія записів (макет: блок «Історія») */}
+        {history.length > 0 && (
+          <>
+            <h2 className="mt-1 text-[17px] font-extrabold">{t("history")}</h2>
+            <AppointmentHistory entries={history} />
+          </>
+        )}
 
         {/* Нотатка */}
         {client.note && (

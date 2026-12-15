@@ -45,7 +45,22 @@
     "duplicate": "Możliwy duplikat"
   },
   "Calendar": {
-    "emptyTitle": "Brak wizyt"
+    "emptyTitle": "Brak wizyt",
+    "add": "+ Wizyta",
+    "today": "Dziś",
+    "day": "Dzień",
+    "week": "Tydzień",
+    "viewLabel": "Widok kalendarza",
+    "weekLabel": "Dni tygodnia",
+    "prevWeek": "Poprzedni tydzień",
+    "nextWeek": "Następny tydzień",
+    "dayOff": "dzień wolny",
+    "freeSlot": "Nowa wizyta o",
+    "noAppointments": "Brak wizyt",
+    "status": {
+      "completed": "zakończona",
+      "no_show": "nie przyszła"
+    }
   },
   "Inquiry": {
     "status": {
@@ -163,6 +178,88 @@
     "overdue": "Zaległe · {date}",
     "inquiries": "Zapytania",
     "noInquiries": "Brak zapytań",
-    "note": "Notatka"
+    "note": "Notatka",
+    "newAppointment": "Wizyta",
+    "history": "Historia"
+  },
+  "AppointmentForm": {
+    "title": "Nowa wizyta",
+    "back": "Wstecz",
+    "client": "Klientka",
+    "searchPlaceholder": "Imię lub telefon",
+    "noClients": "Nikogo nie znaleziono",
+    "change": "Zmień",
+    "linkInquiry": "Zgłoszenie z {date} → „Umówiona”",
+    "service": "Usługa",
+    "durationPrice": "{minutes} min · {price} zł",
+    "duration": "Czas, min",
+    "price": "Cena, zł",
+    "when": "Kiedy",
+    "today": "Dziś",
+    "tomorrow": "Jutro",
+    "date": "Data",
+    "time": "Godzina",
+    "outsideHours": "Poza godzinami pracy (pn–sb 10:00–21:00) — wizytę i tak można zapisać",
+    "note": "Notatka",
+    "save": "Zapisz wizytę",
+    "saving": "Zapisujemy…",
+    "errors": {
+      "overlap": "Ten termin jest już zajęty",
+      "overlapWith": "Termin zajęty: {start}–{end} · {name}",
+      "invalid": "Sprawdź usługę, czas trwania, cenę, dzień i godzinę",
+      "notFound": "Nie znaleziono klientki lub usługi — odśwież stronę",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie",
+      "wrongState": "Tej czynności nie można teraz wykonać — odśwież stronę"
+    }
+  },
+  "Appointment": {
+    "title": "Wizyta",
+    "back": "Wstecz",
+    "history": "Historia zmian",
+    "reschedule": "Przełóż",
+    "cancel": "Odwołaj",
+    "confirmCancel": "Odwołaj wizytę",
+    "save": "Zapisz",
+    "reason": "Powód",
+    "whoCancelled": "Kto odwołał",
+    "markCompleted": "Zakończona",
+    "markNoShow": "Nie przyszła",
+    "switchTo": "Popraw na „{status}”",
+    "byAi": "AI",
+    "status": {
+      "scheduled": "Zaplanowana",
+      "completed": "Zakończona",
+      "no_show": "Nie przyszła",
+      "cancelled": "Odwołana"
+    },
+    "cancelledBy": {
+      "client": "klientka",
+      "studio": "studio"
+    },
+    "change": {
+      "created": "Utworzono",
+      "rescheduled": "Przełożono"
+    },
+    "rescheduleReason": {
+      "clientAsked": "Prośba klientki",
+      "studio": "Zmiany w studiu"
+    },
+    "cancelReason": {
+      "sick": "Choroba",
+      "plans": "Zmiana planów",
+      "timing": "Nie pasuje termin",
+      "other": "Inne"
+    },
+    "errors": {
+      "invalid": "Sprawdź dzień, godzinę i powód",
+      "notFound": "Nie znaleziono wizyty — odśwież stronę",
+      "wrongState": "Tej czynności nie można teraz wykonać — odśwież stronę",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie",
+      "overlap": "Ten termin jest już zajęty"
+    },
+    "whoButton": {
+      "client": "Klientka",
+      "studio": "Studio"
+    }
   }
 }

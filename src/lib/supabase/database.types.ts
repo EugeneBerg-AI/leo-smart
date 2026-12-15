@@ -532,6 +532,52 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calendar_appointments: {
+        Args: { p_days?: number; p_from: string }
+        Returns: {
+          client_id: string
+          duration_min: number
+          ends_at: string
+          first_name: string
+          id: string
+          inquiry_id: string
+          last_name: string
+          local_date: string
+          local_end: string
+          local_start: string
+          note: string
+          price_pln: number
+          service_id: string
+          service_pl: string
+          service_ru: string
+          service_uk: string
+          starts_at: string
+          status: Database["public"]["Enums"]["appointment_status"]
+        }[]
+      }
+      cancel_appointment: {
+        Args: {
+          p_actor?: Database["public"]["Enums"]["actor_type"]
+          p_appointment_id: string
+          p_cancelled_by: Database["public"]["Enums"]["cancelled_by"]
+          p_reason: string
+        }
+        Returns: undefined
+      }
+      create_appointment: {
+        Args: {
+          p_actor?: Database["public"]["Enums"]["actor_type"]
+          p_client_id: string
+          p_date: string
+          p_duration_min?: number
+          p_inquiry_id?: string
+          p_note?: string
+          p_price_pln?: number
+          p_service_id: string
+          p_time: string
+        }
+        Returns: string
+      }
       create_client: {
         Args: {
           p_channels?: Json
@@ -563,6 +609,17 @@ export type Database = {
         }[]
       }
       health_check: { Args: Record<PropertyKey, never>; Returns: string }
+      reschedule_appointment: {
+        Args: {
+          p_actor?: Database["public"]["Enums"]["actor_type"]
+          p_appointment_id: string
+          p_date: string
+          p_duration_min?: number
+          p_reason?: string
+          p_time: string
+        }
+        Returns: undefined
+      }
       search_clients: {
         Args: {
           p_limit?: number
@@ -585,6 +642,14 @@ export type Database = {
           preferred_language: Database["public"]["Enums"]["lang"]
           primary_phone: string
         }[]
+      }
+      set_appointment_outcome: {
+        Args: {
+          p_actor?: Database["public"]["Enums"]["actor_type"]
+          p_appointment_id: string
+          p_status: Database["public"]["Enums"]["appointment_status"]
+        }
+        Returns: undefined
       }
       set_inquiry_next_action: {
         Args: { p_date: string; p_inquiry_id: string; p_note?: string }

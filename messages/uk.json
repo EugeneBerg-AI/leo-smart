@@ -45,7 +45,22 @@
     "duplicate": "Можливий дублікат"
   },
   "Calendar": {
-    "emptyTitle": "Записів немає"
+    "emptyTitle": "Записів немає",
+    "add": "+ Запис",
+    "today": "Сьогодні",
+    "day": "День",
+    "week": "Тиждень",
+    "viewLabel": "Вигляд календаря",
+    "weekLabel": "Дні тижня",
+    "prevWeek": "Попередній тиждень",
+    "nextWeek": "Наступний тиждень",
+    "dayOff": "вихідний",
+    "freeSlot": "Новий запис на",
+    "noAppointments": "Записів немає",
+    "status": {
+      "completed": "завершено",
+      "no_show": "не прийшла"
+    }
   },
   "Inquiry": {
     "status": {
@@ -163,6 +178,88 @@
     "overdue": "Прострочено · {date}",
     "inquiries": "Звернення",
     "noInquiries": "Звернень ще немає",
-    "note": "Нотатка"
+    "note": "Нотатка",
+    "newAppointment": "Запис",
+    "history": "Історія"
+  },
+  "AppointmentForm": {
+    "title": "Новий запис",
+    "back": "Назад",
+    "client": "Клієнтка",
+    "searchPlaceholder": "Ім'я або телефон",
+    "noClients": "Нікого не знайдено",
+    "change": "Змінити",
+    "linkInquiry": "Звернення від {date} → «Записалась»",
+    "service": "Послуга",
+    "durationPrice": "{minutes} хв · {price} zł",
+    "duration": "Тривалість, хв",
+    "price": "Ціна, zł",
+    "when": "Коли",
+    "today": "Сьогодні",
+    "tomorrow": "Завтра",
+    "date": "Дата",
+    "time": "Час",
+    "outsideHours": "Поза робочим часом (пн–сб 10:00–21:00) — запис усе одно можна зберегти",
+    "note": "Нотатка",
+    "save": "Зберегти запис",
+    "saving": "Зберігаємо…",
+    "errors": {
+      "overlap": "Цей час уже зайнятий іншим записом",
+      "overlapWith": "Цей час зайнятий: {start}–{end} · {name}",
+      "invalid": "Перевірте послугу, тривалість, ціну, день і час",
+      "notFound": "Клієнтку або послугу не знайдено — оновіть сторінку",
+      "failed": "Не вдалося зберегти. Спробуйте ще раз",
+      "wrongState": "Цю дію зараз не можна виконати — оновіть сторінку"
+    }
+  },
+  "Appointment": {
+    "title": "Запис",
+    "back": "Назад",
+    "history": "Історія змін",
+    "reschedule": "Перенести",
+    "cancel": "Скасувати",
+    "confirmCancel": "Скасувати запис",
+    "save": "Зберегти",
+    "reason": "Причина",
+    "whoCancelled": "Хто скасував",
+    "markCompleted": "Завершено",
+    "markNoShow": "Не прийшла",
+    "switchTo": "Виправити на «{status}»",
+    "byAi": "AI",
+    "status": {
+      "scheduled": "Заплановано",
+      "completed": "Завершено",
+      "no_show": "Не прийшла",
+      "cancelled": "Скасовано"
+    },
+    "cancelledBy": {
+      "client": "клієнтка",
+      "studio": "студія"
+    },
+    "change": {
+      "created": "Створено",
+      "rescheduled": "Перенесено"
+    },
+    "rescheduleReason": {
+      "clientAsked": "Попросила клієнтка",
+      "studio": "Зміни в студії"
+    },
+    "cancelReason": {
+      "sick": "Захворіла",
+      "plans": "Змінились плани",
+      "timing": "Не може в цей час",
+      "other": "Інше"
+    },
+    "errors": {
+      "invalid": "Перевірте день, час і причину",
+      "notFound": "Запис не знайдено — оновіть сторінку",
+      "wrongState": "Цю дію зараз не можна виконати — оновіть сторінку",
+      "failed": "Не вдалося зберегти. Спробуйте ще раз",
+      "overlap": "Цей час уже зайнятий"
+    },
+    "whoButton": {
+      "client": "Клієнтка",
+      "studio": "Студія"
+    }
   }
 }

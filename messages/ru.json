@@ -45,7 +45,22 @@
     "duplicate": "Возможный дубликат"
   },
   "Calendar": {
-    "emptyTitle": "Записей нет"
+    "emptyTitle": "Записей нет",
+    "add": "+ Запись",
+    "today": "Сегодня",
+    "day": "День",
+    "week": "Неделя",
+    "viewLabel": "Вид календаря",
+    "weekLabel": "Дни недели",
+    "prevWeek": "Предыдущая неделя",
+    "nextWeek": "Следующая неделя",
+    "dayOff": "выходной",
+    "freeSlot": "Новая запись на",
+    "noAppointments": "Записей нет",
+    "status": {
+      "completed": "завершено",
+      "no_show": "не пришла"
+    }
   },
   "Inquiry": {
     "status": {
@@ -163,6 +178,88 @@
     "overdue": "Просрочено · {date}",
     "inquiries": "Обращения",
     "noInquiries": "Обращений пока нет",
-    "note": "Заметка"
+    "note": "Заметка",
+    "newAppointment": "Запись",
+    "history": "История"
+  },
+  "AppointmentForm": {
+    "title": "Новая запись",
+    "back": "Назад",
+    "client": "Клиентка",
+    "searchPlaceholder": "Имя или телефон",
+    "noClients": "Никого не найдено",
+    "change": "Изменить",
+    "linkInquiry": "Обращение от {date} → «Записалась»",
+    "service": "Услуга",
+    "durationPrice": "{minutes} мин · {price} zł",
+    "duration": "Длительность, мин",
+    "price": "Цена, zł",
+    "when": "Когда",
+    "today": "Сегодня",
+    "tomorrow": "Завтра",
+    "date": "Дата",
+    "time": "Время",
+    "outsideHours": "Вне рабочего времени (пн–сб 10:00–21:00) — запись всё равно можно сохранить",
+    "note": "Заметка",
+    "save": "Сохранить запись",
+    "saving": "Сохраняем…",
+    "errors": {
+      "overlap": "Это время уже занято другой записью",
+      "overlapWith": "Время занято: {start}–{end} · {name}",
+      "invalid": "Проверьте услугу, длительность, цену, день и время",
+      "notFound": "Клиентка или услуга не найдены — обновите страницу",
+      "failed": "Не удалось сохранить. Попробуйте ещё раз",
+      "wrongState": "Это действие сейчас недоступно — обновите страницу"
+    }
+  },
+  "Appointment": {
+    "title": "Запись",
+    "back": "Назад",
+    "history": "История изменений",
+    "reschedule": "Перенести",
+    "cancel": "Отменить",
+    "confirmCancel": "Отменить запись",
+    "save": "Сохранить",
+    "reason": "Причина",
+    "whoCancelled": "Кто отменил",
+    "markCompleted": "Завершено",
+    "markNoShow": "Не пришла",
+    "switchTo": "Исправить на «{status}»",
+    "byAi": "AI",
+    "status": {
+      "scheduled": "Запланировано",
+      "completed": "Завершено",
+      "no_show": "Не пришла",
+      "cancelled": "Отменено"
+    },
+    "cancelledBy": {
+      "client": "клиентка",
+      "studio": "студия"
+    },
+    "change": {
+      "created": "Создано",
+      "rescheduled": "Перенесено"
+    },
+    "rescheduleReason": {
+      "clientAsked": "Попросила клиентка",
+      "studio": "Изменения в студии"
+    },
+    "cancelReason": {
+      "sick": "Заболела",
+      "plans": "Изменились планы",
+      "timing": "Не может в это время",
+      "other": "Другое"
+    },
+    "errors": {
+      "invalid": "Проверьте день, время и причину",
+      "notFound": "Запись не найдена — обновите страницу",
+      "wrongState": "Это действие сейчас недоступно — обновите страницу",
+      "failed": "Не удалось сохранить. Попробуйте ещё раз",
+      "overlap": "Это время уже занято"
+    },
+    "whoButton": {
+      "client": "Клиентка",
+      "studio": "Студия"
+    }
   }
 }
