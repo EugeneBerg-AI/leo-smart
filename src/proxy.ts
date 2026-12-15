@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { routing } from "./i18n/routing";
 import { refreshSession } from "./lib/supabase/proxy";
 import { crossHostUrl, hostRole, isSitePath, requestHost } from "./lib/site-hosts";
+import { safeNextPath } from "./lib/next-path";
 
 // Proxy (у Next 16 так називається колишній middleware). Виконується перед кожною сторінкою.
 //
@@ -73,11 +74,17 @@ async function appProxy(request: NextRequest, host: string, allowSitePaths: bool
     (allowSitePaths && isSitePath(path));
 
   if (!claims && !isPublic) {
-    return applyTo(NextResponse.redirect(new URL(`/${locale}/login`, request.url)));
+    // Запам'ятати, куди йшла (?next=/clients/…), — після входу повернемо туди (src/lib/next-path.ts)
+    const login = new URL(`/${locale}/login`, request.url);
+    const next = safeNextPath(path + request.nextUrl.search);
+    if (next) login.searchParams.set("next", next);
+    return applyTo(NextResponse.redirect(login));
   }
 
   if (claims && path === "/login") {
-    return applyTo(NextResponse.redirect(new URL(`/${locale}`, request.url)));
+    // Уже увійшла (напр. друга вкладка) — одразу туди, куди йшла
+    const next = safeNextPath(request.nextUrl.searchParams.get("next"));
+    return applyTo(NextResponse.redirect(new URL(`/${locale}${next ?? ""}`, request.url)));
   }
 
   return applyTo(intlMiddleware(request));

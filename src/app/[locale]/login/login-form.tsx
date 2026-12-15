@@ -12,7 +12,16 @@ const initialState: LoginState = { error: null };
 export function LoginForm() {
   const t = useTranslations("Login");
   const locale = useLocale();
-  const [state, formAction, pending] = useActionState(signIn, initialState);
+  // ?next=… (куди повернути після входу) читаємо з адреси в момент відправки:
+  // так сторінка входу лишається статичною (без useSearchParams і Suspense)
+  const [state, formAction, pending] = useActionState(
+    (prev: LoginState, formData: FormData) => {
+      const next = new URLSearchParams(window.location.search).get("next");
+      if (next) formData.set("next", next);
+      return signIn(prev, formData);
+    },
+    initialState,
+  );
   // Email тримаємо в стані сторінки: після помилки поле не очищається,
   // а сервер не повертає email (не потрапляє в логи).
   const [email, setEmail] = useState("");

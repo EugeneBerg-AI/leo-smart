@@ -6,6 +6,7 @@ import { BackLink } from "@/components/back-link";
 import { ClientForm, type ClientFormValues } from "@/components/client-form";
 import { getStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { displayPhone } from "@/lib/contacts";
 
 // Редагування клієнтки: ім'я, основні контакти, мова, нотатка.
 // Звернення редагуються в картці клієнтки, не тут.
@@ -31,7 +32,7 @@ async function EditClient({ params }: { params: Params }) {
   const [{ data: client, error }, t] = await Promise.all([
     supabase
       .from("clients")
-      .select("id, first_name, last_name, preferred_language, note, client_channels(channel_type, value_display, is_primary)")
+      .select("id, first_name, last_name, preferred_language, note, client_channels(channel_type, value_normalized, value_display, is_primary)")
       .eq("id", id)
       .maybeSingle(),
     getTranslations("ClientForm"),
@@ -46,7 +47,9 @@ async function EditClient({ params }: { params: Params }) {
   // У форму — основний (або перший) контакт кожного типу
   const primary = (type: string) => {
     const list = client.client_channels.filter((c) => c.channel_type === type);
-    return (list.find((c) => c.is_primary) ?? list[0])?.value_display ?? "";
+    const ch = list.find((c) => c.is_primary) ?? list[0];
+    if (!ch) return "";
+    return type === "phone" ? displayPhone(ch.value_normalized, ch.value_display) : ch.value_display;
   };
 
   const initial: ClientFormValues = {

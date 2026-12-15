@@ -13,6 +13,7 @@ import { getStaff } from "@/lib/auth";
 import { initials } from "@/lib/inquiry";
 import { getServiceOptions } from "@/lib/services";
 import { createClient } from "@/lib/supabase/server";
+import { displayPhone } from "@/lib/contacts";
 
 // Картка клієнтки за макетом (екран «Картка клієнтки»):
 //   шапка (ініціали, ім'я, мова, звідки прийшла) → кнопки зв'язку → «Наступний крок»
@@ -166,7 +167,11 @@ async function ClientCard({ params, searchParams }: { params: Params; searchPara
             ))}
           </div>
         )}
-        {phone && <span className="-mt-1.5 text-[13px] text-muted">{phone.value_display}</span>}
+        {phone && (
+          <span className="-mt-1.5 text-[13px] text-muted">
+            {displayPhone(phone.value_normalized, phone.value_display)}
+          </span>
+        )}
 
         {/* Наступний крок */}
         {next && nextDay && (

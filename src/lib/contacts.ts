@@ -39,6 +39,13 @@ export function normalizePhone(input: string): Result {
   };
 }
 
+// Телефон для показу Ірині: «+48 600 123 456». Форма сайту (submit_inquiry) зберігає
+// value_display = E.164 без пробілів, тому форматуємо під час показу; не вдалося — як збережено.
+export function displayPhone(normalized: string, stored: string): string {
+  const parsed = normalizePhone(normalized);
+  return parsed.ok ? parsed.channel.value_display : stored;
+}
+
 // Розбір посилання: додає https://, якщо його немає. null — не URL.
 function toUrl(raw: string): URL | null {
   try {

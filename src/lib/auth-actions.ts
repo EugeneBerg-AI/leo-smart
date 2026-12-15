@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
+import { safeNextPath } from "@/lib/next-path";
 
 // Server Actions входу й виходу. Виконуються на сервері; пароль не потрапляє в логи.
 
@@ -35,8 +36,9 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
     return { error: "unknown" };
   }
 
-  // Успіх: cookies сесії вже записані клієнтом Supabase → на головну
-  return redirect({ href: "/", locale });
+  // Успіх: cookies сесії вже записані клієнтом Supabase → туди, куди йшла (?next=), або на головну.
+  // next перевіряється: лише внутрішній шлях застосунку (захист від переадресації на чужий сайт).
+  return redirect({ href: safeNextPath(formData.get("next")) ?? "/", locale });
 }
 
 export async function signOut(formData: FormData) {
