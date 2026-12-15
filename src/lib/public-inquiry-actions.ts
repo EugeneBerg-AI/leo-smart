@@ -1,12 +1,14 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { normalizeInstagram, normalizePhone } from "@/lib/contacts";
 import { hit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { notifyNewInquiry } from "@/lib/inquiry-notify";
 import { MARKETING_CONSENT_VERSION, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import {
   FORM_DAYS,
@@ -25,7 +27,8 @@ import {
 //   3. Rate limit за IP: 5 заявок / 10 хв з однієї адреси і 60 / год на всю форму (лише валідні відправки).
 //   4. Cloudflare Turnstile (без ключів — лише в розробці пропускається).
 //   5. submit_inquiry (secret key = service_role) — атомарно, ідемпотентно за ключем із браузера.
-//   6. (крок 4 сесії) Telegram — лише якщо is_new = true.
+//   6. Telegram-картка Ірині — лише якщо is_new = true, ПІСЛЯ відповіді клієнтці (after):
+//      клієнтка не чекає на Telegram, а збій Telegram не скасовує прийняту заявку.
 //
 // Дані клієнтки НЕ пишемо в лог — лише коди помилок. IP — лише в пам'яті rate limit.
 
@@ -117,6 +120,12 @@ export async function submitPublicInquiry(
   // 5. База
   const days = picked(formData, "days", FORM_DAYS);
   const parts = picked(formData, "parts", FORM_PARTS);
+  const timeNote = preferredTimeNote(days, parts);
+  const utm = {
+    source: text(formData, "utm_source", LIMITS.utm) || undefined,
+    medium: text(formData, "utm_medium", LIMITS.utm) || undefined,
+    campaign: text(formData, "utm_campaign", LIMITS.utm) || undefined,
+  };
 
   const { data, error } = await createAdminClient().rpc("submit_inquiry", {
     p_idempotency_key: key,
@@ -125,14 +134,14 @@ export async function submitPublicInquiry(
     p_language: locale,
     p_privacy_notice_version: PRIVACY_NOTICE_VERSION,
     p_service_id: serviceId || undefined,
-    p_preferred_time_note: preferredTimeNote(days, parts),
+    p_preferred_time_note: timeNote,
     p_message: message || undefined,
     p_instagram_url: instagram?.ok ? instagram.channel.value_normalized : undefined,
     p_marketing_consent: marketing,
     p_consent_text_version: marketing ? MARKETING_CONSENT_VERSION : undefined,
-    p_utm_source: text(formData, "utm_source", LIMITS.utm) || undefined,
-    p_utm_medium: text(formData, "utm_medium", LIMITS.utm) || undefined,
-    p_utm_campaign: text(formData, "utm_campaign", LIMITS.utm) || undefined,
+    p_utm_source: utm.source,
+    p_utm_medium: utm.medium,
+    p_utm_campaign: utm.campaign,
   });
 
   if (error) {
@@ -147,6 +156,28 @@ export async function submitPublicInquiry(
     return { ok: false, errors: {}, formError: "server" };
   }
 
-  // 6. Telegram (крок 4): лише якщо row.is_new — повтор того самого ключа не сповіщає вдруге
+  // 6. Telegram — лише нова заявка (is_new = false: повтор того самого ключа, Ірина вже знає)
+  if (row.is_new) {
+    const card = {
+      inquiryId: row.inquiry_id,
+      clientId: row.client_id,
+      name,
+      phoneDisplay: phone.channel.value_display,
+      language: locale,
+      serviceId: serviceId || undefined,
+      preferredTime: timeNote,
+      message: message || undefined,
+      instagram: instagram?.ok
+        ? { display: instagram.channel.value_display, url: instagram.channel.value_normalized }
+        : undefined,
+      utm,
+    };
+    after(() =>
+      notifyNewInquiry(card).catch((e: unknown) =>
+        console.error("notifyNewInquiry crashed", e instanceof Error ? e.name : "unknown"),
+      ),
+    );
+  }
+
   return OK;
 }
