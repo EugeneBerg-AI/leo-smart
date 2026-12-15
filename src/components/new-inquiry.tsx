@@ -1,22 +1,36 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { createInquiry } from "@/lib/inquiry-actions";
 import { MANUAL_SOURCES, type InquirySource } from "@/lib/inquiry";
 
 // «+ Нове звернення» в картці: клієнтка написала знову.
 // Мінімум дотиків: джерело (обов'язково) → за бажанням послуга й що питала → «Зберегти».
-export function NewInquiry({ clientId, services }: { clientId: string; services: { id: string; name: string }[] }) {
+// initialOpen — прийшли з «Сьогодні» → «+ Звернення»: форма відкрита й прокручена в поле зору.
+export function NewInquiry({
+  clientId,
+  services,
+  initialOpen = false,
+}: {
+  clientId: string;
+  services: { id: string; name: string }[];
+  initialOpen?: boolean;
+}) {
   const t = useTranslations("InquiryCard");
   const tForm = useTranslations("ClientForm");
   const tInquiry = useTranslations("Inquiry");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
+  const formRef = useRef<HTMLElement>(null);
   const [source, setSource] = useState<InquirySource | "">("");
   const [serviceId, setServiceId] = useState("");
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (initialOpen) formRef.current?.scrollIntoView({ block: "center" });
+  }, [initialOpen]);
 
   const reset = () => {
     setOpen(false);
@@ -54,7 +68,7 @@ export function NewInquiry({ clientId, services }: { clientId: string; services:
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl bg-white p-4" aria-busy={pending}>
+    <section ref={formRef} className="flex flex-col gap-3 rounded-2xl bg-white p-4" aria-busy={pending}>
       <span className="text-[15px] font-bold">{t("newInquiry")}</span>
       <span className="text-xs font-bold uppercase tracking-[0.05em] text-muted">{tForm("source")}</span>
       <div role="group" aria-label={tForm("source")} className="flex flex-wrap gap-2">

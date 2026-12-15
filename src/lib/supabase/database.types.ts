@@ -663,6 +663,46 @@ export type Database = {
         }
         Returns: undefined
       }
+      today_inquiries: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          action_due: boolean
+          action_overdue: boolean
+          client_id: string
+          created_at: string
+          first_name: string
+          id: string
+          last_name: string
+          message_preview: string
+          needs_reply: boolean
+          next_action_date: string
+          next_action_note: string
+          service_pl: string
+          service_ru: string
+          service_uk: string
+          source: Database["public"]["Enums"]["inquiry_source"]
+          status: Database["public"]["Enums"]["inquiry_status"]
+        }[]
+      }
+      unmarked_appointments: {
+        Args: { p_limit?: number }
+        Returns: {
+          client_id: string
+          duration_min: number
+          ends_at: string
+          first_name: string
+          id: string
+          last_name: string
+          local_date: string
+          local_end: string
+          local_start: string
+          service_id: string
+          service_pl: string
+          service_ru: string
+          service_uk: string
+          starts_at: string
+        }[]
+      }
       update_client: {
         Args: {
           p_channels?: Json

@@ -21,21 +21,24 @@ import { createClient } from "@/lib/supabase/server";
 // Не в R1: «Підготувати повідомлення» (R2), злиття й фото (R4).
 
 type Params = Promise<{ id: string; locale: string }>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TZ = "Europe/Warsaw";
 
-export default function ClientPage({ params }: { params: Params }) {
+// ?add=inquiry — прийшли з «Сьогодні» → «+ Звернення»: форма нового звернення вже відкрита.
+export default function ClientPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const t = useTranslations("ClientCard");
   return (
     <Suspense fallback={<div aria-busy="true" aria-label={t("title")} className="h-96" />}>
-      <ClientCard params={params} />
+      <ClientCard params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ClientCard({ params }: { params: Params }) {
+async function ClientCard({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   await getStaff();
   const { id } = await params;
+  const addInquiry = (await searchParams).add === "inquiry";
   if (!UUID.test(id)) notFound();
 
   const locale = await getLocale();
@@ -196,7 +199,8 @@ async function ClientCard({ params }: { params: Params }) {
         {inquiries.map((inquiry) => (
           <InquiryCard key={inquiry.id} inquiry={inquiry} />
         ))}
-        <NewInquiry clientId={client.id} services={services} />
+        {/* key: інакше Next 16 збереже стан форми між переходами на той самий маршрут */}
+        <NewInquiry key={addInquiry ? "open" : "closed"} clientId={client.id} services={services} initialOpen={addInquiry} />
 
         {/* Історія записів (макет: блок «Історія») */}
         {history.length > 0 && (

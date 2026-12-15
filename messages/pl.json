@@ -21,9 +21,28 @@
     "signOut": "Wyloguj się"
   },
   "Today": {
-    "hello": "Dzień dobry, {name}",
     "signOut": "Wyloguj się",
-    "emptyTitle": "Na dziś brak wizyt"
+    "emptyTitle": "Na dziś brak wizyt",
+    "week": "Tydzień →",
+    "quickAddLabel": "Dodaj",
+    "addClient": "+ Klientka",
+    "addInquiry": "+ Zapytanie",
+    "addAppointment": "+ Wizyta",
+    "appointmentsTitle": "Wizyty dzisiaj",
+    "appointmentsCount": "{count, plural, one {# wizyta} few {# wizyty} many {# wizyt} other {# wizyty}}",
+    "inquiriesTitle": "Zapytania",
+    "inquiriesEmpty": "Brak nowych zapytań",
+    "serviceUnknown": "Usługa nieokreślona",
+    "actionToday": "Następny krok — dzisiaj",
+    "actionOverdue": "Zaległe · {date}",
+    "unmarkedYesterday": "Oznacz wczorajsze wizyty",
+    "unmarkedPast": "Oznacz minione wizyty",
+    "unmarkedHint": "Jak poszła wizyta? Jedno dotknięcie i gotowe.",
+    "yesterday": "Wczoraj",
+    "signedInAs": "Zalogowano jako {name}",
+    "durationH": "{h} godz.",
+    "durationM": "{m} min",
+    "durationHM": "{h} godz. {m} min"
   },
   "Nav": {
     "label": "Sekcje",
@@ -261,5 +280,14 @@
       "client": "Klientka",
       "studio": "Studio"
     }
+  },
+  "NewInquiryPage": {
+    "title": "Nowe zapytanie",
+    "back": "Wstecz",
+    "hint": "Od kogo jest zapytanie? Znajdź klientkę lub dodaj nową.",
+    "searchPlaceholder": "Imię lub telefon",
+    "searchLabel": "Szukaj klientki",
+    "noClients": "Nikogo nie znaleziono",
+    "newClient": "+ Nowa klientka"
   }
 }

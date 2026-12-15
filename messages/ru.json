@@ -21,9 +21,28 @@
     "signOut": "Выйти"
   },
   "Today": {
-    "hello": "Здравствуйте, {name}",
     "signOut": "Выйти",
-    "emptyTitle": "На сегодня записей нет"
+    "emptyTitle": "На сегодня записей нет",
+    "week": "Неделя →",
+    "quickAddLabel": "Добавить",
+    "addClient": "+ Клиентка",
+    "addInquiry": "+ Обращение",
+    "addAppointment": "+ Запись",
+    "appointmentsTitle": "Записи сегодня",
+    "appointmentsCount": "{count, plural, one {# запись} few {# записи} many {# записей} other {# записи}}",
+    "inquiriesTitle": "Обращения",
+    "inquiriesEmpty": "Новых обращений нет",
+    "serviceUnknown": "Услуга не указана",
+    "actionToday": "Следующее действие — сегодня",
+    "actionOverdue": "Просрочено · {date}",
+    "unmarkedYesterday": "Отметьте вчерашние визиты",
+    "unmarkedPast": "Отметьте прошедшие визиты",
+    "unmarkedHint": "Как прошёл визит? Одно касание — и готово.",
+    "yesterday": "Вчера",
+    "signedInAs": "Вы вошли как {name}",
+    "durationH": "{h} ч",
+    "durationM": "{m} мин",
+    "durationHM": "{h} ч {m} мин"
   },
   "Nav": {
     "label": "Разделы",
@@ -261,5 +280,14 @@
       "client": "Клиентка",
       "studio": "Студия"
     }
+  },
+  "NewInquiryPage": {
+    "title": "Новое обращение",
+    "back": "Назад",
+    "hint": "От кого обращение? Найдите клиентку или добавьте новую.",
+    "searchPlaceholder": "Имя или телефон",
+    "searchLabel": "Поиск клиентки",
+    "noClients": "Никого не найдено",
+    "newClient": "+ Новая клиентка"
   }
 }
