@@ -12,6 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${PRIVACY[locale].title} — Leo Luxe`,
     robots: { index: false, follow: false }, // індексація — разом із лендингом (R3)
+    // Сайт — не PWA: маніфест і «На початковий екран» лише в застосунку (app.leoluxe.pl)
+    manifest: null,
+    appleWebApp: null,
   };
 }
 

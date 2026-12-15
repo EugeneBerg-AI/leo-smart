@@ -3,34 +3,74 @@ import createMiddleware from "next-intl/middleware";
 import { hasLocale } from "next-intl";
 import { routing } from "./i18n/routing";
 import { refreshSession } from "./lib/supabase/proxy";
+import { crossHostUrl, hostRole, isSitePath, requestHost } from "./lib/site-hosts";
 
-// Proxy (у Next 16 так називається колишній middleware). Виконується перед кожною сторінкою:
-// 1. Оновлює сесію Supabase (cookies).
-// 2. Без входу пускає лише на сторінку входу; решту перенаправляє на /<мова>/login.
-// 3. Якщо вже увійшла й відкриває /login — перенаправляє на головну.
-// 4. Мова: адресу без мови next-intl перенаправляє на мовну версію (/ → /pl).
+// Proxy (у Next 16 так називається колишній middleware). Виконується перед кожною сторінкою.
+//
+// Спершу — ДОМЕН (src/lib/site-hosts.ts):
+//   leoluxe.pl (сайт): лише форма й політика; корінь → форма; будь-яка сторінка застосунку
+//     (/login, /calendar…) → та сама адреса на app.leoluxe.pl. Сесію Supabase тут НЕ чіпаємо:
+//     публічний сайт не ставить і не читає cookies входу (вони й так прив'язані до app.leoluxe.pl).
+//   app.leoluxe.pl (застосунок): форма й політика → та сама адреса на leoluxe.pl; решта — як раніше:
+//     1. Оновлює сесію Supabase (cookies).
+//     2. Без входу пускає лише на сторінку входу; решту перенаправляє на /<мова>/login.
+//     3. Якщо вже увійшла й відкриває /login — перенаправляє на головну.
+//   localhost (розробка): застосунок + сторінки сайту без входу.
+// Мова: адресу без мови next-intl перенаправляє на мовну версію (/ → /pl).
 //
 // Це перший рубіж. Другий — перевірка в макеті застосунку (src/lib/auth.ts),
 // третій — RLS у базі (без рядка в profiles дані не видно взагалі).
 
 const intlMiddleware = createMiddleware(routing);
 
-// Сторінки, доступні без входу (шлях після мови)
-const PUBLIC_PATHS = ["/login", "/zapis", "/privacy"]; // форма й політика — до розділення доменів (крок 2)
+// Сторінки застосунку, доступні без входу (шлях після мови)
+const PUBLIC_APP_PATHS = ["/login"];
 
-export default async function proxy(request: NextRequest) {
-  const { claims, applyTo } = await refreshSession(request);
+function splitPath(pathname: string): { locale: string | null; path: string } {
+  const [, first, ...rest] = pathname.split("/");
+  return hasLocale(routing.locales, first)
+    ? { locale: first, path: "/" + rest.join("/") }
+    : { locale: null, path: pathname };
+}
 
-  const [, firstSegment, ...rest] = request.nextUrl.pathname.split("/");
+function redirect(url: URL): NextResponse {
+  return NextResponse.redirect(url, 307);
+}
 
-  // Адреса без мови (/ або /login) — спершу хай next-intl додасть мову; перевірка — на наступному запиті
-  if (!hasLocale(routing.locales, firstSegment)) {
-    return applyTo(intlMiddleware(request));
+function siteProxy(request: NextRequest, host: string): NextResponse {
+  const { locale, path } = splitPath(request.nextUrl.pathname);
+
+  // Без мови (/ або /zapis) — next-intl додасть мову; перевірка — на наступному запиті
+  if (!locale) return intlMiddleware(request);
+
+  // /pl → /pl/zapis (окремого лендингу до R3 немає)
+  if (path === "/") return redirect(new URL(`/${locale}/zapis`, request.url));
+
+  if (!isSitePath(path)) {
+    const target = crossHostUrl(request.nextUrl, host, "app");
+    return target ? redirect(target) : NextResponse.rewrite(new URL("/404", request.url));
   }
 
-  const locale = firstSegment;
-  const path = "/" + rest.join("/");
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"));
+  return intlMiddleware(request);
+}
+
+async function appProxy(request: NextRequest, host: string, allowSitePaths: boolean): Promise<NextResponse> {
+  const { locale, path } = splitPath(request.nextUrl.pathname);
+
+  // Сторінки сайту на домені застосунку → leoluxe.pl (до оновлення сесії: на сайті вона не потрібна)
+  if (locale && isSitePath(path) && !allowSitePaths) {
+    const target = crossHostUrl(request.nextUrl, host, "site");
+    if (target) return redirect(target);
+  }
+
+  const { claims, applyTo } = await refreshSession(request);
+
+  // Адреса без мови (/ або /login) — спершу хай next-intl додасть мову; перевірка — на наступному запиті
+  if (!locale) return applyTo(intlMiddleware(request));
+
+  const isPublic =
+    PUBLIC_APP_PATHS.some((p) => path === p || path.startsWith(p + "/")) ||
+    (allowSitePaths && isSitePath(path));
 
   if (!claims && !isPublic) {
     return applyTo(NextResponse.redirect(new URL(`/${locale}/login`, request.url)));
@@ -41,6 +81,18 @@ export default async function proxy(request: NextRequest) {
   }
 
   return applyTo(intlMiddleware(request));
+}
+
+export default async function proxy(request: NextRequest) {
+  const host = requestHost(request.headers.get("host"));
+  switch (hostRole(host)) {
+    case "site":
+      return siteProxy(request, host);
+    case "dev-app":
+      return appProxy(request, host, true);
+    default:
+      return appProxy(request, host, false);
+  }
 }
 
 export const config = {
