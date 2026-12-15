@@ -663,6 +663,29 @@ export type Database = {
         }
         Returns: undefined
       }
+      submit_inquiry: {
+        Args: {
+          p_consent_text_version?: string
+          p_first_name: string
+          p_idempotency_key: string
+          p_instagram_url?: string
+          p_language: Database["public"]["Enums"]["lang"]
+          p_marketing_consent?: boolean
+          p_message?: string
+          p_phone: string
+          p_preferred_time_note?: string
+          p_privacy_notice_version: string
+          p_service_id?: string
+          p_utm_campaign?: string
+          p_utm_medium?: string
+          p_utm_source?: string
+        }
+        Returns: {
+          client_id: string
+          inquiry_id: string
+          is_new: boolean
+        }[]
+      }
       today_inquiries: {
         Args: Record<PropertyKey, never>
         Returns: {
