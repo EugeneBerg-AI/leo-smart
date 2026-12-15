@@ -1,12 +1,13 @@
 import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./database.types";
 
 // Серверний клієнт Supabase із SECRET key.
 // Обходить RLS — тому лише для серверного коду (Route Handlers, Server Actions, cron).
 // `import "server-only"` зупинить збірку, якщо цей файл випадково імпортують у клієнтський компонент.
 //
-// Клієнти з користувацькою сесією (вхід Ірини й Євгена, @supabase/ssr) — у R1.
+// Типізований схемою бази (database.types.ts) — TypeScript перевіряє назви RPC і параметри.
 
 export class SupabaseNotConfiguredError extends Error {
   constructor() {
@@ -15,7 +16,7 @@ export class SupabaseNotConfiguredError extends Error {
   }
 }
 
-export function createAdminClient(): SupabaseClient {
+export function createAdminClient(): SupabaseClient<Database> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
 
@@ -23,7 +24,7 @@ export function createAdminClient(): SupabaseClient {
     throw new SupabaseNotConfiguredError();
   }
 
-  return createClient(url, secretKey, {
+  return createClient<Database>(url, secretKey, {
     auth: {
       // Серверний клієнт не входить як користувач: жодних сесій, cookies чи оновлення токенів
       persistSession: false,

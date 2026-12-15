@@ -289,5 +289,59 @@
     "searchLabel": "Szukaj klientki",
     "noClients": "Nikogo nie znaleziono",
     "newClient": "+ Nowa klientka"
+  },
+  "PublicSite": {
+    "brand": "Leo Luxe",
+    "tagline": "Makijaż permanentny · Łódź",
+    "privacy": "Polityka prywatności",
+    "form": "Zapis",
+    "language": "Język"
+  },
+  "PublicForm": {
+    "metaTitle": "Zapis — Leo Luxe, makijaż permanentny w Łodzi",
+    "title": "Zapisz się na zabieg",
+    "lead": "Zostaw kontakt — Iryna odpowie i dobierze termin. Pon–sob 10:00–21:00.",
+    "name": "Imię",
+    "phone": "Telefon",
+    "phoneHint": "np. 600 123 456",
+    "service": "Usługa",
+    "serviceNone": "Jeszcze nie wiem — chcę się skonsultować",
+    "when": "Kiedy Ci pasuje?",
+    "whenHint": "Opcjonalnie, można zaznaczyć kilka",
+    "days": {
+      "mon": "pon",
+      "tue": "wt",
+      "wed": "śr",
+      "thu": "czw",
+      "fri": "pt",
+      "sat": "sob"
+    },
+    "parts": {
+      "morning": "rano 10–13",
+      "afternoon": "dzień 13–17",
+      "evening": "wieczór 17–21"
+    },
+    "message": "Komentarz",
+    "messageHint": "Np. czy był wcześniej makijaż permanentny. Prosimy nie podawać informacji o zdrowiu.",
+    "instagram": "Instagram (opcjonalnie)",
+    "instagramHint": "@nazwa lub link do profilu",
+    "submit": "Wyślij zgłoszenie",
+    "submitting": "Wysyłanie…",
+    "errors": {
+      "name": "Wpisz imię.",
+      "phone": "Sprawdź numer telefonu.",
+      "instagram": "Nie rozpoznaliśmy profilu Instagram — wpisz @nazwa lub zostaw puste.",
+      "consent": "Zaznacz zgodę, aby wysłać zgłoszenie.",
+      "message": "Komentarz jest za długi.",
+      "rate_limited": "Zbyt wiele zgłoszeń. Spróbuj ponownie za kilka minut.",
+      "server": "Nie udało się wysłać. Spróbuj ponownie za chwilę.",
+      "captcha": "Potwierdź, że nie jesteś robotem, i spróbuj ponownie."
+    },
+    "thanksTitle": "Dziękujemy!",
+    "thanksText": "Zgłoszenie dotarło. Iryna skontaktuje się z Tobą najszybciej, jak to możliwe — w godzinach pracy studia (pon–sob 10:00–21:00).",
+    "again": "Wyślij kolejne zgłoszenie"
+  },
+  "PrivacyPage": {
+    "back": "Wróć do formularza"
   }
 }

@@ -16,7 +16,7 @@ import { refreshSession } from "./lib/supabase/proxy";
 const intlMiddleware = createMiddleware(routing);
 
 // Сторінки, доступні без входу (шлях після мови)
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/zapis", "/privacy"]; // форма й політика — до розділення доменів (крок 2)
 
 export default async function proxy(request: NextRequest) {
   const { claims, applyTo } = await refreshSession(request);
