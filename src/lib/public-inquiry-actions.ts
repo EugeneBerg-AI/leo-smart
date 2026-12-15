@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { normalizeInstagram, normalizePhone } from "@/lib/contacts";
 import { hit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { MARKETING_CONSENT_VERSION, PRIVACY_NOTICE_VERSION } from "@/content/privacy";
 import {
   FORM_DAYS,
@@ -22,7 +23,7 @@ import {
 //   1. Пастка для ботів (приховане поле «website»): заповнене → вдаємо успіх, нічого не пишемо.
 //   2. Перевірка й нормалізація полів (телефон → E.164, Instagram → https://www.instagram.com/<нік>).
 //   3. Rate limit за IP: 5 заявок / 10 хв з однієї адреси і 60 / год на всю форму (лише валідні відправки).
-//   4. (крок 3 сесії) Cloudflare Turnstile.
+//   4. Cloudflare Turnstile (без ключів — лише в розробці пропускається).
 //   5. submit_inquiry (secret key = service_role) — атомарно, ідемпотентно за ключем із браузера.
 //   6. (крок 4 сесії) Telegram — лише якщо is_new = true.
 //
@@ -104,6 +105,13 @@ export async function submitPublicInquiry(
   const ip = await clientIp();
   if (!hit(`ip:${ip}`, { limit: 5, windowMs: 10 * 60_000 }) || !hit("global", { limit: 60, windowMs: 60 * 60_000 })) {
     return { ok: false, errors: {}, formError: "rate_limited" };
+  }
+
+  // 4. Cloudflare Turnstile (src/lib/turnstile.ts). Токен одноразовий: після будь-якої
+  //    невдалої відповіді форма сама бере новий (turnstile.reset у браузері).
+  const captcha = await verifyTurnstile(text(formData, "turnstile_token", 2049), ip);
+  if (captcha !== "ok") {
+    return { ok: false, errors: {}, formError: captcha === "failed" ? "captcha" : "server" };
   }
 
   // 5. База

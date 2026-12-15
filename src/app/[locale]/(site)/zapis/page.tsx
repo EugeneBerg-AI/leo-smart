@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { SiteShell } from "@/components/site/site-shell";
 import { InquiryForm } from "@/components/site/inquiry-form";
 import { getPublicServices } from "@/lib/public-services";
+import { TURNSTILE_ACTION, turnstileSiteKey } from "@/lib/turnstile";
 import { PRIVACY, type PrivacyLocale } from "@/content/privacy";
 
 // Публічна форма заявки (leoluxe.pl/<мова>/zapis) — розд. 5.2 v1.2, R1.5.
@@ -33,6 +34,8 @@ async function FormWithServices() {
   return (
     <InquiryForm
       services={services}
+      turnstileSiteKey={turnstileSiteKey()} // читається під час запиту — образ не перезбирати
+      turnstileAction={TURNSTILE_ACTION}
       texts={{
         formCheckbox: privacy.formCheckbox,
         formCheckboxLink: privacy.formCheckboxLink,

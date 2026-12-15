@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { submitPublicInquiry } from "@/lib/public-inquiry-actions";
+import { TurnstileWidget, type TurnstileControl } from "@/components/site/turnstile-widget";
 import {
   FORM_DAYS,
   FORM_PARTS,
@@ -15,13 +16,18 @@ import {
 
 // Публічна форма заявки.
 //
-// * Поля керовані (useState): React 19 очищає неконтрольовані поля після action,
-//   а при помилці клієнтка не повинна набирати все наново.
+// * Поля керовані (useState), а форма відправляється через onSubmit + startTransition, а не <form action>:
+//   з <form action> React 19 після відповіді сервера скидає форму (form.reset) — текстові поля
+//   він відновлює зі стану, а галочки ні (на екрані порожня, у стані «так»). Перевірено 15.12.
 // * Ключ ідемпотентності створюється при ПЕРШІЙ відправці й лишається тим самим для повторів
 //   (подвійний дотик, повтор після збою мережі) — база запише заявку один раз.
 //   Нова заявка («Надіслати ще одну») — новий компонент і новий ключ.
 // * UTM беруться з адреси сторінки в момент відправки (сторінка лишається статичною).
 // * Поле «website» — пастка для ботів: людина його не бачить.
+// * Turnstile: токен додається при відправці. Якщо сервер дійшов до перевірки «не робот» і далі
+//   (помилка captcha / server), токен уже використано — беремо новий (reset). Помилки полів
+//   і rate limit трапляються ДО перевірки, тож токен лишається чинним.
+//   turnstileSiteKey = null (ключ не задано, розробка) — віджета немає.
 
 type Texts = {
   formCheckbox: string;
@@ -30,7 +36,12 @@ type Texts = {
   formNotice: string;
 };
 
-type Props = { services: { id: string; name: string }[]; texts: Texts };
+type Props = {
+  services: { id: string; name: string }[];
+  texts: Texts;
+  turnstileSiteKey: string | null;
+  turnstileAction: string;
+};
 
 const initialState: PublicInquiryState = { ok: false, errors: {}, formError: null };
 
@@ -43,10 +54,18 @@ export function InquiryForm(props: Props) {
   return <FormRound key={round} {...props} onAgain={() => setRound((r) => r + 1)} />;
 }
 
-function FormRound({ services, texts, onAgain }: Props & { onAgain: () => void }) {
+function FormRound({
+  services,
+  texts,
+  turnstileSiteKey,
+  turnstileAction,
+  onAgain,
+}: Props & { onAgain: () => void }) {
   const t = useTranslations("PublicForm");
   const locale = useLocale();
   const keyRef = useRef<string | null>(null);
+  const tokenRef = useRef("");
+  const turnstileRef = useRef<TurnstileControl | null>(null);
 
   const [state, formAction, pending] = useActionState(
     async (prev: PublicInquiryState, formData: FormData) => {
@@ -57,7 +76,12 @@ function FormRound({ services, texts, onAgain }: Props & { onAgain: () => void }
         const value = params.get(name);
         if (value) formData.set(name, value.slice(0, LIMITS.utm));
       }
-      return submitPublicInquiry(prev, formData);
+      formData.set("turnstile_token", tokenRef.current);
+      const result = await submitPublicInquiry(prev, formData);
+      if (result.formError === "captcha" || result.formError === "server") {
+        turnstileRef.current?.reset();
+      }
+      return result;
     },
     initialState,
   );
@@ -71,6 +95,13 @@ function FormRound({ services, texts, onAgain }: Props & { onAgain: () => void }
   const [instagram, setInstagram] = useState("");
   const [consent, setConsent] = useState(false);
   const [marketing, setMarketing] = useState(false);
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending) return; // подвійний дотик — одна відправка (повтор усе одно захищений ключем)
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => formAction(formData));
+  }
 
   if (state.ok) {
     return (
@@ -96,7 +127,7 @@ function FormRound({ services, texts, onAgain }: Props & { onAgain: () => void }
     `h-10 rounded-xl px-3.5 text-[14px] font-bold ${active ? "bg-ink text-white" : "bg-white text-ink border border-line"}`;
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
       <input type="hidden" name="locale" value={locale} />
 
       {/* Пастка для ботів: поза екраном, без фокуса з клавіатури, без автозаповнення */}
@@ -246,6 +277,18 @@ function FormRound({ services, texts, onAgain }: Props & { onAgain: () => void }
           <span>{texts.marketingCheckbox}</span>
         </label>
       </div>
+
+      {turnstileSiteKey && (
+        <TurnstileWidget
+          siteKey={turnstileSiteKey}
+          action={turnstileAction}
+          language={locale}
+          onToken={(token) => {
+            tokenRef.current = token;
+          }}
+          controlRef={turnstileRef}
+        />
+      )}
 
       {state.formError && (
         <p role="alert" className="rounded-xl bg-accent-soft px-4 py-3 text-sm font-semibold text-accent">
