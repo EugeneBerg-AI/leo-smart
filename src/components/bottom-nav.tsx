@@ -53,9 +53,16 @@ const TABS: Tab[] = [
   },
 ];
 
+// Активна вкладка залежить від адреси (usePathname). На динамічних маршрутах (/clients/[id])
+// Next 16 вимагає читати її всередині <Suspense> — тому макет показує BottomNavView без підсвітки
+// як fallback (меню з'являється одразу), а BottomNav підставляє активну вкладку.
 export function BottomNav() {
-  const t = useTranslations("Nav");
   const pathname = usePathname(); // без мови: "/", "/clients" …
+  return <BottomNavView pathname={pathname} />;
+}
+
+export function BottomNavView({ pathname }: { pathname: string | null }) {
+  const t = useTranslations("Nav");
 
   return (
     <nav
@@ -64,7 +71,8 @@ export function BottomNav() {
     >
       <ul className="mx-auto flex h-[76px] max-w-md items-center justify-around px-1.5">
         {TABS.map((tab) => {
-          const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+          const active =
+            pathname !== null && (tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href));
           return (
             <li key={tab.key}>
               <Link

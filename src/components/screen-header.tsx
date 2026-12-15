@@ -28,3 +28,15 @@ export function EmptyCard({ title, text }: { title: string; text?: string }) {
 export function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
+
+// Шапка внутрішнього екрана за макетом «Картка клієнтки»: біла квадратна кнопка «Назад» + підпис.
+// back — <BackLink> з явною адресою (надійніше за history.back() у PWA, відкритій з посилання).
+export function BackHeader({ back, title, action }: { back: ReactNode; title: string; action?: ReactNode }) {
+  return (
+    <header className="flex items-center gap-3 px-5 pb-2 pt-[max(24px,calc(env(safe-area-inset-top)+12px))]">
+      {back}
+      <span className="flex-1 text-[15px] font-bold text-muted">{title}</span>
+      {action}
+    </header>
+  );
+}

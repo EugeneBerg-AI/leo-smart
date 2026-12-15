@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { getStaff } from "@/lib/auth";
-import { BottomNav } from "@/components/bottom-nav";
+import { BottomNav, BottomNavView } from "@/components/bottom-nav";
 
 // Макет захищеної частини застосунку (група (app) не змінює адреси: /pl, /pl/clients …).
 // Перевірка входу читає cookies, тому з Cache Components вона мусить бути всередині <Suspense>.
@@ -12,7 +12,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
         <StaffGate>{children}</StaffGate>
       </Suspense>
-      <BottomNav />
+      <Suspense fallback={<BottomNavView pathname={null} />}>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }

@@ -33,9 +33,136 @@
   },
   "Clients": {
     "title": "Клієнтки",
-    "emptyTitle": "Клієнток ще немає"
+    "emptyTitle": "Клієнток ще немає",
+    "emptyText": "Натисніть «+», щоб додати першу.",
+    "add": "Додати клієнтку",
+    "search": "Пошук",
+    "searchPlaceholder": "Ім'я, телефон або посилання",
+    "filterStatus": "Статус звернення",
+    "filterSource": "Джерело",
+    "noResults": "Нікого не знайдено",
+    "noInquiry": "Без звернень",
+    "duplicate": "Можливий дублікат"
   },
   "Calendar": {
     "emptyTitle": "Записів немає"
+  },
+  "Inquiry": {
+    "status": {
+      "new": "Нове",
+      "awaiting_irina": "Чекає відповіді",
+      "awaiting_client": "Приймає рішення",
+      "follow_up_due": "Дописати",
+      "booked": "Записалась",
+      "closed": "Закрито",
+      "lost": "Втрачено"
+    },
+    "source": {
+      "facebook_page": "Сторінка FB",
+      "facebook_group": "Група FB",
+      "messenger": "Messenger",
+      "instagram": "Instagram",
+      "phone": "Телефон",
+      "referral": "Рекомендація",
+      "website": "Сайт",
+      "other": "Інше"
+    },
+    "lostReason": {
+      "price": "Дорого",
+      "no_reply": "Не відповідає",
+      "chose_other": "Обрала іншого майстра",
+      "timing": "Не підійшов час",
+      "not_suitable": "Не підходить процедура",
+      "other": "Інше"
+    }
+  },
+  "Lang": {
+    "pl": "PL",
+    "uk": "UA",
+    "ru": "RU",
+    "en": "EN"
+  },
+  "ClientForm": {
+    "back": "Назад",
+    "newTitle": "Нова клієнтка",
+    "editTitle": "Редагувати клієнтку",
+    "firstName": "Ім'я",
+    "lastName": "Прізвище",
+    "contacts": "Контакти",
+    "phone": "Телефон",
+    "phoneHint": "Номер не з Польщі — з кодом країни, напр. +380",
+    "instagramHint": "@нікнейм або посилання на профіль",
+    "facebookHint": "Посилання на профіль або чат Messenger",
+    "language": "Мова спілкування",
+    "inquiry": "Звернення",
+    "inquiryHint": "Звідки написала — тоді звернення збережеться разом з клієнткою",
+    "source": "Джерело",
+    "service": "Що цікавить",
+    "serviceUnknown": "Ще не відомо",
+    "message": "Що питала",
+    "note": "Нотатка",
+    "noteHint": "Без даних про здоров'я",
+    "addNote": "Додати нотатку",
+    "save": "Зберегти",
+    "saving": "Зберігаємо…",
+    "duplicateTitle": "Схожа клієнтка вже є",
+    "duplicateText": "Такий самий контакт уже збережено в іншої клієнтки. Можливо, це вона — відкрийте картку. Якщо це інша людина (напр. родичка), збережіть усе одно.",
+    "duplicateOpen": "Відкрити картку (збіг: {type})",
+    "duplicateType": {
+      "phone": "телефон",
+      "instagram_profile_url": "Instagram",
+      "facebook_profile_url": "Facebook"
+    },
+    "duplicateSaveAnyway": "Це інша людина — зберегти",
+    "errors": {
+      "required": "Вкажіть ім'я",
+      "invalid": "Перевірте значення",
+      "phone": "Не схоже на номер телефону",
+      "instagram": "Не схоже на профіль Instagram",
+      "facebook": "Не схоже на профіль Facebook",
+      "save_failed": "Не вдалося зберегти. Спробуйте ще раз."
+    }
+  },
+  "Error": {
+    "title": "Немає зв'язку",
+    "text": "Не вдалося завантажити дані. Перевірте інтернет і спробуйте ще раз.",
+    "retry": "Спробувати ще раз"
+  },
+  "InquiryCard": {
+    "title": "Звернення · {source}",
+    "status": "Статус",
+    "lostReason": "Чому не записалась?",
+    "nextAction": "Наступна дія",
+    "addNextAction": "Наступна дія",
+    "change": "Змінити",
+    "clear": "Прибрати",
+    "when": "Коли",
+    "quick": {
+      "0": "Сьогодні",
+      "1": "Завтра",
+      "3": "Через 3 дні",
+      "7": "Через тиждень"
+    },
+    "date": "Дата",
+    "whatToDo": "Що зробити",
+    "whatToDoHint": "напр. надіслати ціну",
+    "save": "Зберегти",
+    "saving": "Зберігаємо…",
+    "cancel": "Скасувати",
+    "newInquiry": "Нове звернення",
+    "failed": "Не вдалося зберегти. Спробуйте ще раз."
+  },
+  "ClientCard": {
+    "title": "Клієнтка",
+    "back": "Назад",
+    "edit": "Редагувати",
+    "call": "Подзвонити",
+    "nextStep": "Наступний крок",
+    "nextStepDefault": "Написати клієнтці",
+    "today": "Сьогодні",
+    "overdue": "Прострочено · {date}",
+    "inquiries": "Звернення",
+    "noInquiries": "Звернень ще немає",
+    "note": "Нотатка"
   }
 }

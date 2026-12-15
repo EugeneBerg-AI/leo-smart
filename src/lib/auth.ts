@@ -18,17 +18,15 @@ export type Staff = {
   role: Database["public"]["Enums"]["app_role"];
 };
 
-export const getStaff = cache(async (): Promise<Staff> => {
-  // Лише під час запиту: сесія залежить від cookies і поточного часу (термін дії токена)
-  await connection();
-  const locale = await getLocale();
+// Спільна частина: хто увійшов. "anonymous" — немає сесії, null — немає профілю.
+// Не читає мову і не перенаправляє — тому придатна і для Server Actions
+// (у Server Action Next 16 не можна викликати getLocale() / next/root-params).
+async function loadStaff(): Promise<Staff | null | "anonymous"> {
   const supabase = await createClient();
 
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims.sub;
-  if (!userId) {
-    return redirect({ href: "/login", locale });
-  }
+  if (!userId) return "anonymous";
 
   const { data: profile, error } = await supabase
     .from("profiles")
@@ -41,9 +39,27 @@ export const getStaff = cache(async (): Promise<Staff> => {
     console.error("getStaff: profiles query failed", error.code);
     throw new Error("Profile lookup failed");
   }
-  if (!profile) {
-    return redirect({ href: "/no-access", locale });
-  }
+  if (!profile) return null;
 
   return { id: profile.id, displayName: profile.display_name, role: profile.role };
+}
+
+export const getStaff = cache(async (): Promise<Staff> => {
+  // Лише під час запиту: сесія залежить від cookies і поточного часу (термін дії токена)
+  await connection();
+  const staff = await loadStaff();
+  if (staff === "anonymous") {
+    return redirect({ href: "/login", locale: await getLocale() });
+  }
+  if (!staff) {
+    return redirect({ href: "/no-access", locale: await getLocale() });
+  }
+  return staff;
 });
+
+// Для Server Actions: співробітник або null (без перенаправлення — дію просто відхиляємо).
+// RLS однаково не дасть нічого записати без профілю; це — зрозуміла відмова раніше.
+export async function getStaffForAction(): Promise<Staff | null> {
+  const staff = await loadStaff();
+  return staff === "anonymous" ? null : staff;
+}

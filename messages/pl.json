@@ -33,9 +33,136 @@
   },
   "Clients": {
     "title": "Klientki",
-    "emptyTitle": "Nie ma jeszcze klientek"
+    "emptyTitle": "Nie ma jeszcze klientek",
+    "emptyText": "Naciśnij „+”, aby dodać pierwszą.",
+    "add": "Dodaj klientkę",
+    "search": "Szukaj",
+    "searchPlaceholder": "Imię, telefon lub link",
+    "filterStatus": "Status zapytania",
+    "filterSource": "Źródło",
+    "noResults": "Nikogo nie znaleziono",
+    "noInquiry": "Bez zapytań",
+    "duplicate": "Możliwy duplikat"
   },
   "Calendar": {
     "emptyTitle": "Brak wizyt"
+  },
+  "Inquiry": {
+    "status": {
+      "new": "Nowe",
+      "awaiting_irina": "Czeka na odpowiedź",
+      "awaiting_client": "Podejmuje decyzję",
+      "follow_up_due": "Do napisania",
+      "booked": "Zapisana",
+      "closed": "Zamknięte",
+      "lost": "Utracone"
+    },
+    "source": {
+      "facebook_page": "Strona FB",
+      "facebook_group": "Grupa FB",
+      "messenger": "Messenger",
+      "instagram": "Instagram",
+      "phone": "Telefon",
+      "referral": "Polecenie",
+      "website": "Strona www",
+      "other": "Inne"
+    },
+    "lostReason": {
+      "price": "Za drogo",
+      "no_reply": "Nie odpowiada",
+      "chose_other": "Wybrała inną stylistkę",
+      "timing": "Nie pasował termin",
+      "not_suitable": "Zabieg nie dla niej",
+      "other": "Inne"
+    }
+  },
+  "Lang": {
+    "pl": "PL",
+    "uk": "UA",
+    "ru": "RU",
+    "en": "EN"
+  },
+  "ClientForm": {
+    "back": "Wstecz",
+    "newTitle": "Nowa klientka",
+    "editTitle": "Edytuj klientkę",
+    "firstName": "Imię",
+    "lastName": "Nazwisko",
+    "contacts": "Kontakty",
+    "phone": "Telefon",
+    "phoneHint": "Numer spoza Polski — z kodem kraju, np. +380",
+    "instagramHint": "@nazwa lub link do profilu",
+    "facebookHint": "Link do profilu lub czatu Messenger",
+    "language": "Język kontaktu",
+    "inquiry": "Zapytanie",
+    "inquiryHint": "Skąd napisała — wtedy zapytanie zapisze się razem z klientką",
+    "source": "Źródło",
+    "service": "Czym jest zainteresowana",
+    "serviceUnknown": "Jeszcze nie wiadomo",
+    "message": "O co pytała",
+    "note": "Notatka",
+    "noteHint": "Bez danych o zdrowiu",
+    "addNote": "Dodaj notatkę",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "duplicateTitle": "Podobna klientka już istnieje",
+    "duplicateText": "Ten sam kontakt jest już zapisany u innej klientki. Może to ona — otwórz kartę. Jeśli to inna osoba (np. krewna), zapisz mimo to.",
+    "duplicateOpen": "Otwórz kartę (zgodność: {type})",
+    "duplicateType": {
+      "phone": "telefon",
+      "instagram_profile_url": "Instagram",
+      "facebook_profile_url": "Facebook"
+    },
+    "duplicateSaveAnyway": "To inna osoba — zapisz",
+    "errors": {
+      "required": "Podaj imię",
+      "invalid": "Sprawdź wartość",
+      "phone": "To nie wygląda na numer telefonu",
+      "instagram": "To nie wygląda na profil Instagram",
+      "facebook": "To nie wygląda na profil Facebook",
+      "save_failed": "Nie udało się zapisać. Spróbuj ponownie."
+    }
+  },
+  "Error": {
+    "title": "Brak połączenia",
+    "text": "Nie udało się wczytać danych. Sprawdź internet i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie"
+  },
+  "InquiryCard": {
+    "title": "Zapytanie · {source}",
+    "status": "Status",
+    "lostReason": "Dlaczego się nie zapisała?",
+    "nextAction": "Następny krok",
+    "addNextAction": "Następny krok",
+    "change": "Zmień",
+    "clear": "Usuń",
+    "when": "Kiedy",
+    "quick": {
+      "0": "Dziś",
+      "1": "Jutro",
+      "3": "Za 3 dni",
+      "7": "Za tydzień"
+    },
+    "date": "Data",
+    "whatToDo": "Co zrobić",
+    "whatToDoHint": "np. wysłać cenę",
+    "save": "Zapisz",
+    "saving": "Zapisujemy…",
+    "cancel": "Anuluj",
+    "newInquiry": "Nowe zapytanie",
+    "failed": "Nie udało się zapisać. Spróbuj ponownie."
+  },
+  "ClientCard": {
+    "title": "Klientka",
+    "back": "Wstecz",
+    "edit": "Edytuj",
+    "call": "Zadzwoń",
+    "nextStep": "Następny krok",
+    "nextStepDefault": "Napisać do klientki",
+    "today": "Dziś",
+    "overdue": "Zaległe · {date}",
+    "inquiries": "Zapytania",
+    "noInquiries": "Brak zapytań",
+    "note": "Notatka"
   }
 }

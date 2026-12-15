@@ -532,7 +532,83 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_client: {
+        Args: {
+          p_channels?: Json
+          p_first_name: string
+          p_inquiry_source?: Database["public"]["Enums"]["inquiry_source"]
+          p_inquiry_status?: Database["public"]["Enums"]["inquiry_status"]
+          p_last_name?: string
+          p_message?: string
+          p_next_action_at?: string
+          p_next_action_note?: string
+          p_note?: string
+          p_preferred_language?: Database["public"]["Enums"]["lang"]
+          p_service_id?: string
+        }
+        Returns: string
+      }
+      find_possible_duplicates: {
+        Args: {
+          p_exclude_client?: string
+          p_phones?: string[]
+          p_urls?: string[]
+        }
+        Returns: {
+          channel_type: Database["public"]["Enums"]["channel_type"]
+          client_id: string
+          first_name: string
+          last_name: string
+          value_display: string
+        }[]
+      }
       health_check: { Args: Record<PropertyKey, never>; Returns: string }
+      search_clients: {
+        Args: {
+          p_limit?: number
+          p_query?: string
+          p_source?: Database["public"]["Enums"]["inquiry_source"]
+          p_status?: Database["public"]["Enums"]["inquiry_status"]
+        }
+        Returns: {
+          first_name: string
+          id: string
+          inquiry_created_at: string
+          inquiry_id: string
+          inquiry_source: Database["public"]["Enums"]["inquiry_source"]
+          inquiry_status: Database["public"]["Enums"]["inquiry_status"]
+          last_activity_at: string
+          last_name: string
+          next_action_at: string
+          next_action_note: string
+          possible_duplicate_of: string
+          preferred_language: Database["public"]["Enums"]["lang"]
+          primary_phone: string
+        }[]
+      }
+      set_inquiry_next_action: {
+        Args: { p_date: string; p_inquiry_id: string; p_note?: string }
+        Returns: undefined
+      }
+      set_inquiry_status: {
+        Args: {
+          p_inquiry_id: string
+          p_lost_reason?: Database["public"]["Enums"]["lost_reason"]
+          p_status: Database["public"]["Enums"]["inquiry_status"]
+        }
+        Returns: undefined
+      }
+      update_client: {
+        Args: {
+          p_channels?: Json
+          p_client_id: string
+          p_first_name: string
+          p_last_name?: string
+          p_note?: string
+          p_preferred_language?: Database["public"]["Enums"]["lang"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       actor_type: "user" | "ai" | "integration" | "system"
